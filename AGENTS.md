@@ -391,6 +391,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
   10. **Tasarım Kararları ve Gerekçeleri** (`DECISIONS.md`'den özet): PDF'de yoruma açık bırakılan 9 nokta + bizim seçimimiz + neden. Sunumda bu maddeler savunulacak.
   11. Sınırlılıklar ve gelecek çalışma.
   12. Kurulum + çalıştırma talimatı.
+- [ ] **README'yi ilgi çekici kıl:** [awesome-github-profile-readme](https://github.com/abhisheknaiidu/awesome-github-profile-readme) deposundan ilham alarak **bağlamla ilişkili ve faydalı** görsel öğeler ekle — rozetler (shields.io: Python/PyTorch/lisans/durum), teknoloji ikonları (skillicons.dev), ortalanmış başlık/banner, gerekirse animasyonlu/typing başlık, Mermaid pipeline diyagramı. Süs için süs değil; her öğe projeyi anlatmaya hizmet etmeli. (Profil-özel öğelerden — kişisel GitHub stats kartları gibi — kaçın, bunlar proje README'sine uymaz.)
 - [ ] Tüm görseller `results/figures/` altında, README'den linklenmiş.
 - [ ] Commit dağılımı kontrol: Kerem ≈ Efe (~50/50).
 - [ ] Tüm `test-logs/faz-N.txt` repoda mevcut.
