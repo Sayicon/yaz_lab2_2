@@ -216,3 +216,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Proje 2'ye özel (bkz. AGENTS.md / docs/klasor-yapisi.md) ---
+# Hydra deney çıktıları ve ham veri repoya GİRMEZ:
+outputs/
+data/
+.hydra/
+# Not: test-logs/ ve results/ bilinçli olarak COMMIT'lenir (ignore edilmez).
+
+# OS / editör artıkları
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
+# Eğitilmiş model ağırlıkları / büyük binary'ler (yeniden üretilebilir, repoyu şişirir)
+*.pt
+*.pth
+*.ckpt
+*.h5
+# Not: küçük bir fixture/örnek model bilerek commit'lenecekse `git add -f <dosya>` ile zorla eklenir.
