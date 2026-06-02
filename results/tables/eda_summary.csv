@@ -1,0 +1,16 @@
+dataset,metric,value
+skab,total_files,20
+skab,valve1_files,16
+skab,valve2_files,4
+skab,total_rows,22472
+skab,overall_anomaly_ratio,0.3483
+skab,anomaly_ratio_min,0.3133
+skab,anomaly_ratio_max,0.397
+skab,files_with_sensor_nan,0
+skab,files_with_sensor_inf,0
+batadal,total_rows,4177
+batadal,n_sensor_cols,43
+batadal,att_flag_values,"[-999, 1]"
+batadal,attack_rows,219
+batadal,attack_ratio,0.0524
+batadal,pc1_explained_variance_ratio,0.2032

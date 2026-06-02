@@ -1,0 +1,61 @@
+# Tasarım Kararları ve Gerekçeleri
+
+> Bu dosya, PDF'de açıkça çözülmeyen noktalardaki **akademik yorumlarımızı** ve risk
+> analizi sonrası alınan **zorunlu tasarım kararlarını** gerekçeleriyle saklar.
+> Sunum savunmasında bu maddeler kullanılacak; README'nin "Tasarım Kararları" bölümü
+> buradan özetlenir. Yeni bir karar gerekirse **önce** ilgili `docs/*.md` güncellenir,
+> sonra buraya işlenir (bkz. AGENTS.md senkron kuralı).
+
+---
+
+## 1. Yorum Kararları (PDF'de açık olmayan, bizim seçimimiz)
+
+| # | Karar Noktası | Bizim Seçimimiz | Savunma |
+|---|---|---|---|
+| 1 | Veri seti | SKAB + BATADAL | Ana PDF Bölüm III ve rubrik birebir bunu söylüyor. EK doküman içi boş şablon ("xx. Grup"). |
+| 2 | BATADAL etiket sütunu | `ATT_FLAG` | BATADAL Training Dataset 2'nin resmi etiket adı. Faz 1 loader'ı fail-fast doğrular. README'de belirtilir. |
+| 3 | Otomata karar granülaritesi | Window-level → sample-level broadcast | PDF örneği (Bölüm X.E) time_step başına tek karar üretiyor. DL ile aynı uzunlukta çıktı + McNemar uyumluluğu. |
+| 4 | Anomaly threshold | Train path-prob dağılımının 5. percentile'ı | PDF "düşük olasılık → anomali" diyor, eşik vermiyor. Sabit (0.05) yanlış: window/alphabet değişince skala değişir. Percentile data-driven + parametre-bağımsız. Config'te değiştirilebilir. |
+| 5 | Unseen senaryosu | **Doğal unseen** (PDF Bölüm VI.A birebir) | PDF: "Test sırasında sözlükte bulunmayan pattern'lar unseen kabul edilir." Doğal olarak test'te gerçekleşir. Sentetik unseen **opsiyonel ek analiz** olarak eklenir (rubrik 5 "analitik derinlik"). |
+| 6 | BATADAL split anomalisi (fallback) | Supervised default; Faz 0 EDA train split'inde anomali bulamazsa unsupervised | Pratikte BATADAL TD2'de saldırılar zamana yayılmış, sorun beklenmiyor. Plan'da fallback hazır. |
+| 7 | GRU dahil mi? | LSTM + 1D-CNN default; GRU zaman kalırsa | PDF "en az iki" → minimum karşılanıyor. GRU ek puan vermiyor ama analitik derinlik artırıyor. |
+| 8 | Noise σ seviyesi | σ_ratio=0.10 default + {0.05, 0.20} ek seviye | PDF sadece "Gaussian noise" diyor. Üç seviye gürültü duyarlılık eğrisi üretir → rubrik 5. |
+| 9 | PCA bileşen sayısı | Otomata için PC1 (zorunlu); DL'ler için **ham normalize sensörler** (PCA YOK) | PDF Bölüm IV PCA'yı otomata için zorunlu kılıyor; DL için "çok değişkenli durumda" diyor — yoruma açık. DL'i çok değişkenli besleyerek paradigma farkını (DL'in çok boyutlu öğrenme avantajı vs otomata'nın 1D kısıtı) açıkça gösteririz. Bilinçli tasarım. |
+
+---
+
+## 2. Kritik Tasarım Kararları (Risk Analizi Sonrası)
+
+Bunlar PDF'de açıkça yazmıyor ama uygulama tutarlılığı için zorunlu:
+
+- **Otomata karar granülaritesi: window-level → sample-level broadcast.** Otomata window başına karar üretir, window içindeki tüm sample'lara aynı etiket yayılır. DL (sample-level) ile apples-to-apples karşılaştırma + McNemar mümkün olur.
+- **Anomaly threshold: train path probability dağılımının 5. percentile'ı** (default, config'te değiştirilebilir). Sabit sayı yanlış: window/alphabet değişince olasılık skalası değişir.
+- **Path probability log-space hesaplanır.** Underflow önlenir. Raporda hem `log_prob` hem `exp(log_prob)` sunulur; kısa diziler için PDF örnek formatı korunur.
+- **Laplace smoothing zorunlu:** `P(s_i → s_j) = (count + α) / (total + α × |observed_states|)`, default `α=1.0`. Sıfır transition probability yok. Sparse dict + lazy smoothing.
+- **Sliding window `source_file` sınırını aşmaz.** SKAB'da farklı CSV'lerin birleşim noktasında window üretilmez (yapay pattern olur).
+- **SKAB için `StratifiedGroupKFold`** (mümkünse, yoksa `GroupKFold`). Anomaly oranı fold'lar arası dengelenir. F1'de `zero_division=0`.
+- **Unseen iki yorum birlikte raporlanır:** (a) doğal unseen rate, (b) sentetik unseen stress-test (config'te oran).
+- **BATADAL supervised/unsupervised seçimi Faz 1 sonunda kesinleşir.** `ATT_FLAG` zaman dağılımı eğitimde anomali bırakmıyorsa unsupervised'a (autoencoder) düşülür.
+- **Noise injection normalize sonrası.** Sigma her sensörün train std'sine oran (`sigma_ratios: [0.05, 0.10, 0.20]`, default 0.10).
+- **SAX numerosity reduction kapalı.** Stride=1 ile time alignment korunur.
+- **Levenshtein tie-breaking deterministik:** sözlük sorted list, eşit mesafede alfabetik ilk eleman.
+
+---
+
+## 3. Sonradan Eklenen Kararlar
+
+<!-- Faz ilerledikçe yeni kararlar (ör. BATADAL supervised/unsupervised kesinleşmesi) buraya tarihiyle eklenir. -->
+
+### FAZ 0 EDA bulguları (2026-06-02)
+
+`notebooks/01_data_exploration.ipynb` çıktılarına dayanır (`results/tables/eda_summary.csv`):
+
+- **BATADAL supervised yol fizibilitesi (Risk #8):** Training Dataset 2'de `ATT_FLAG ∈ {-999, 1}`
+  ve **219 saldırı satırı (~%5.2)** var → eğitim setinde anomali kalıyor. Karar #6'daki
+  **supervised default** geçerli; unsupervised fallback'e gerek yok. `-999` etiketsiz satırlar
+  **normal (0)** kabul edilir; bu eşleme FAZ 1 loader'ında uygulanacak.
+- **BATADAL PCA sınırlılığı (Risk #6):** Tüm sensörlerde PCA'da **PC1 = %20.3 (< %25)**.
+  Otomata tek bileşenle çalıştığından bilgi kaybı riski var → README'ye sınırlılık notu eklendi.
+  Karar #9 (DL'ler tüm sensörleri kullanır) bu kısıtı bilinçli olarak dengeler.
+- **SKAB split stratejisi:** Dosya başına anomali oranı %31–40 aralığında (dengeli) →
+  `StratifiedGroupKFold` sorunsuz uygulanabilir; sensörlerde NaN/Inf yok.

@@ -43,4 +43,58 @@ flowchart LR
 
 ---
 
+## 🚀 Kurulum
+
+```bash
+# Conda (önerilen) — lokal + Colab uyumlu
+conda env create -f environment.yml
+conda activate yazlab2
+
+# veya pip
+pip install -r requirements.txt
+```
+
+Hydra config'inin sağlıklı yüklendiğini doğrula:
+
+```bash
+python scripts/hydra_sanity.py model=lstm seed=123
+```
+
+## 📥 Veri Kurulumu
+
+SKAB ve BATADAL verileri boyut/kaynak nedeniyle repoya **dahil değildir** (`.gitignore` → `data/`). Tek komutla indirilir:
+
+```bash
+python scripts/download_data.py download   # SKAB (valve1+valve2) + BATADAL Training Dataset 2
+python scripts/download_data.py manifest   # indirilen dosyaların SHA256'larını yaz
+python scripts/download_data.py verify     # sonradan bütünlüğü doğrula
+```
+
+Beklenen yerleşim:
+
+```
+data/
+├── skab/valve1/*.csv          (16 dosya)
+├── skab/valve2/*.csv          (4 dosya)
+└── batadal/BATADAL_dataset04.csv
+```
+
+| Veri seti | Kaynak | Not |
+|---|---|---|
+| **SKAB** | `github.com/waico/SKAB` → `data/valve1`, `data/valve2` | `;` ayraçlı; 8 sensör + `anomaly`/`changepoint` |
+| **BATADAL** | `batadal.net` → `BATADAL_dataset04.csv` (Training Dataset 2) | etiket `ATT_FLAG`; referans SHA256 `4746beab…7068b` |
+
+İndirme bağlantısı çalışmazsa dosyaları elle indirip yukarıdaki yapıya koyun, sonra `verify` ile doğrulayın.
+
+## 🔎 Veri Keşfi (EDA) — özet bulgular
+
+`notebooks/01_data_exploration.ipynb` çıktıları (`results/tables/eda_summary.csv`):
+
+- **SKAB:** 20 dosya / 22.472 satır, anomali oranı **~%34.8** (dosya başına %31–40, dengeli → `StratifiedGroupKFold` uygun). Sensörlerde **NaN/Inf yok**.
+- **BATADAL:** 4.177 satır, 43 sensör. `ATT_FLAG ∈ {-999, 1}`, saldırı oranı **~%5.2** (219 satır) → eğitim setinde saldırı **kalıyor**, supervised yol açık (`-999` = etiketsiz → normal kabul).
+
+> ⚠️ **Sınırlılık (BATADAL · PCA):** Tüm sensörlerde PCA'da **PC1 varyansın yalnızca ~%20.3'ünü** açıklıyor (< %25). Otomata tek bileşen (PC1) üzerinde çalıştığından bu bir bilgi kaybı riskidir; otomata sonuçları bu kısıt göz önünde yorumlanır. Derin öğrenme modelleri ise tüm sensörleri kullanır (bkz. `DECISIONS.md` #9).
+
+---
+
 > 🚧 **Proje geliştirme aşamasındadır.** Ayrıntılı rapor (deney sonuçları, görseller, tasarım kararları ve tartışma) proje sonunda bu dosyaya eklenecektir.
