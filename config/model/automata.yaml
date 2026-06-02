@@ -1,0 +1,22 @@
+# Olasılıksal otomata (PAA + SAX + transition matrix). CPU-yeterli.
+name: automata
+
+# PAA + SAX sembolizasyonu
+window_size: 4            # sliding window uzunluğu (pattern uzunluğu)
+stride: 1                 # numerosity reduction kapalı → time alignment korunur
+alphabet_size: 3          # SAX sembol sayısı {a,b,c}
+sax_strategy: normal      # gauss quantile breakpoint'leri (train-fit)
+numerosity_reduction: false
+
+# Transition matrix
+laplace_alpha: 1.0        # Laplace smoothing — sıfır olasılık yok
+storage: sparse_dict      # {from_state: {to_state: count}}
+
+# Karar
+anomaly_threshold_percentile: 5   # train path-prob dağılımının 5. percentile'ı
+log_space: true                   # path probability log-space hesaplanır
+pca_components: 1                 # otomata tek değişkenli akış üzerinde çalışır (PC1)
+
+# Unseen pattern eşleme
+distance_metric: levenshtein
+tie_break: alphabetical_first     # deterministik

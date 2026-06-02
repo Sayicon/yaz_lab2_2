@@ -1,0 +1,19 @@
+# BATADAL veri seti — yalnızca "Training Dataset 2" kullanılır.
+name: batadal
+root: ${paths.data_root}/batadal
+
+# Training Dataset 2 resmi dosya adı (BATADAL yarışması dağıtımı).
+training_file: BATADAL_dataset04.csv
+
+# Etiket sütunu kararı: ATT_FLAG (bkz. docs/yorum-kararlari.md #2). Loader fail-fast doğrular.
+label_column: ATT_FLAG
+exclude_columns: [DATETIME, ATT_FLAG]
+
+# Zaman sıralı split oranları (train/valid/test).
+temporal_split: [0.6, 0.2, 0.2]
+
+# Sensör sütunlarında NaN politikası: 'ffill' | 'drop'.
+nan_policy: ffill
+
+# Fail-fast doğrulama (tests/test_data_paths.py).
+expected_files: [BATADAL_dataset04.csv]

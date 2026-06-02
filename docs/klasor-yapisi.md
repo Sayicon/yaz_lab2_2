@@ -4,13 +4,35 @@
 
 ## Şu An Fiziksel Olarak Mevcut Olanlar
 
-Aşağıdaki büyük ağaç **hedef (planlanan)** yapıdır; çoğu dosya fazlar ilerledikçe oluşturulacaktır. Şu an repoda gerçekten var olanlar:
+Aşağıdaki büyük ağaç **hedef (planlanan)** yapıdır; çoğu dosya fazlar ilerledikçe oluşturulacaktır. **FAZ 0 sonunda** repoda gerçekten var olanlar:
 
 ```
 yaz_lab2_proje2/
 ├── AGENTS.md                          # tek source of truth
+├── README.md
 ├── LICENSE
+├── DECISIONS.md                       # tasarım kararları (sunum savunması)
 ├── .gitignore
+├── environment.yml                    # conda env
+├── requirements.txt                   # pip fallback (Colab)
+├── pyproject.toml                     # pytest yapılandırması (pythonpath=.)
+├── config/                            # Hydra config'leri (FAZ 0 iskeleti)
+│   ├── config.yaml
+│   ├── device.yaml
+│   ├── data/{skab,batadal}.yaml
+│   ├── model/{automata,lstm,cnn1d,gru}.yaml
+│   └── experiment/{baseline,noise,unseen,param_sweep}.yaml
+├── src/                               # paket iskeleti (__init__.py'ler; modüller FAZ 1+'da)
+│   └── {data,models,automata,explainability,evaluation,experiments}/__init__.py
+├── tests/                             # FAZ 0: test_environment.py, test_data_paths.py
+├── scripts/
+│   ├── download_data.py               # SKAB+BATADAL indir + SHA256 hash kontrol
+│   └── hydra_sanity.py                # minimal @hydra.main compose+override doğrulaması
+├── notebooks/
+│   └── 01_data_exploration.ipynb      # EDA — KARAR VERİCİ (BATADAL supervised/unsupervised)
+├── results/{tables,figures,decisions_samples}/   # .gitkeep ile tutulur
+├── test-logs/                         # faz-N.txt pytest çıktıları
+├── data/                              # .gitignore'da (download_data.py doldurur)
 └── docs/
     ├── klasor-yapisi.md               # bu dosya
     ├── mimari-ilkeleri.md

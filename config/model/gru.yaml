@@ -1,0 +1,16 @@
+# GRU — opsiyonel üçüncü model (PDF "en az iki" der; bonus). FAZ 3.
+name: gru
+
+hidden_size: 64
+num_layers: 2
+dropout: 0.2
+bidirectional: false
+
+# Eğitim
+seq_len: 4
+learning_rate: 0.001
+weight_decay: 0.0001
+batch_size: 64
+epochs: 50
+early_stopping_patience: 5
+optimizer: adamw

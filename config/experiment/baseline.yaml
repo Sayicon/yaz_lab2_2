@@ -1,0 +1,8 @@
+# Aşama 1 — Baseline karşılaştırma (sabit param). bkz. docs/deney-matrisi.md
+name: baseline
+scenario: original        # original | noise | unseen
+
+# SKAB: StratifiedGroupKFold (fallback GroupKFold)
+skab_n_splits: 5
+# BATADAL: zaman sıralı tek split
+batadal_split: [0.6, 0.2, 0.2]

@@ -1,0 +1,13 @@
+# Aşama 2 — Otomata parametre sweep. bkz. docs/deney-matrisi.md
+name: param_sweep
+scenario: original
+
+# 4×4 = 16 kombinasyon
+window_sizes: [3, 4, 5, 6]
+alphabet_sizes: [3, 4, 5, 6]
+
+# Sweep'te compute düşürmek için 3 seed (varyans yine raporlanır).
+sweep_seeds: [42, 123, 2026]
+
+skab_n_splits: 5
+batadal_split: [0.6, 0.2, 0.2]

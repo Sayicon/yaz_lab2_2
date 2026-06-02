@@ -1,0 +1,32 @@
+# pip fallback (özellikle Google Colab için).
+# Kurulum:  pip install -r requirements.txt
+# Not: Colab'da torch zaten kuruludur; çakışma olursa torch satırını yorumla.
+
+# --- Bilimsel yığın ---
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+seaborn
+networkx
+
+# --- Derin öğrenme ---
+torch>=2.0
+
+# --- Zaman serisi sembolizasyon ---
+pyts
+
+# --- Sembolik mesafe ---
+python-Levenshtein
+
+# --- Config ---
+hydra-core
+omegaconf
+pyyaml
+
+# --- Çıktı / IO ---
+pyarrow
+
+# --- Test ---
+pytest

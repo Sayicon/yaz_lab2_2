@@ -1,0 +1,11 @@
+# Görülmemiş örüntü senaryosu.
+name: unseen
+scenario: unseen
+
+# (a) Doğal unseen: test'te sözlük dışı pattern oranı (ekstra üretim yok).
+report_natural_unseen: true
+# (b) Sentetik unseen: test pattern'larının %X karakteri permüte edilir (stress-test).
+synthetic_corruption_rate: 0.2
+
+skab_n_splits: 5
+batadal_split: [0.6, 0.2, 0.2]

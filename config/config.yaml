@@ -1,0 +1,25 @@
+# =====================================================================
+# Ana Hydra giriş config'i.
+# Mimari ilke: HARD-CODED YASAK — tüm sayısal/dizgesel parametreler
+# config/*.yaml içinde tutulur (bkz. docs/mimari-ilkeleri.md).
+# =====================================================================
+defaults:
+  - data: skab          # config/data/skab.yaml
+  - model: automata     # config/model/automata.yaml
+  - experiment: baseline  # config/experiment/baseline.yaml
+  - device              # config/device.yaml (root pakette merge edilir)
+  - _self_
+
+# Reproducibility — sabit seed listesi (bkz. docs/mimari-ilkeleri.md).
+seed: 42
+seeds: [42, 123, 2026, 7, 999]
+
+# Repo köküne göreli yollar. Hydra çalışma dizini değiştirmesin diye job.chdir kapalı.
+paths:
+  data_root: data
+  outputs_root: outputs
+  results_root: results
+
+hydra:
+  job:
+    chdir: false

@@ -1,0 +1,7 @@
+# Lokal (RTX 3050 laptop) ve Colab T4 ortamlarını transparan destekler.
+# auto: CUDA varsa 'cuda', yoksa 'cpu'. Override örneği: python ... device.device=cpu
+device: auto
+
+# Deterministik çalışma (bkz. docs/mimari-ilkeleri.md — reproducibility).
+cudnn_deterministic: true
+cudnn_benchmark: false

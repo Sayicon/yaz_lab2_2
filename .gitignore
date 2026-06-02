@@ -218,9 +218,10 @@ __marimo__/
 .streamlit/secrets.toml
 
 # --- Proje 2'ye özel (bkz. AGENTS.md / docs/klasor-yapisi.md) ---
-# Hydra deney çıktıları ve ham veri repoya GİRMEZ:
-outputs/
-data/
+# Hydra deney çıktıları ve ham veri repoya GİRMEZ.
+# NOT: kök dizine sabitlendi (/) — aksi halde config/data/ gibi alt klasörler de yanlışlıkla ignore edilir.
+/outputs/
+/data/
 .hydra/
 # Not: test-logs/ ve results/ bilinçli olarak COMMIT'lenir (ignore edilmez).
 

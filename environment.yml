@@ -1,0 +1,34 @@
+# Conda ortamı — lokal (RTX 3050) + Colab uyumlu.
+# Kurulum:  conda env create -f environment.yml  &&  conda activate yazlab2
+# PyTorch'u CUDA ile istersen pytorch-cuda kanalını aç (yorum satırına bak).
+name: yazlab2
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  # --- Bilimsel yığın ---
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - networkx
+  # --- Derin öğrenme ---
+  - pytorch>=2.0
+  # GPU için (CUDA 12.x): aşağıdaki satırı aç ve cpuonly'yi kaldır.
+  # - pytorch-cuda=12.1
+  - cpuonly            # CPU varsayılan; GPU'da kaldır
+  # --- Araçlar ---
+  - jupyter
+  - pyarrow            # predictions parquet çıktısı
+  - graphviz           # otomata state diagram render
+  - pytest
+  - pip:
+      # Conda-forge'da olmayan / pip'ten daha güncel olanlar:
+      - pyts                 # PAA + SAX
+      - hydra-core           # merkezi config (omegaconf + pyyaml getirir)
+      - python-Levenshtein   # C-tabanlı edit distance

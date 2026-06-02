@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+# Repo kökünü import path'e ekle ki testler `import src...` yapabilsin.
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,18 @@
+# SKAB veri seti — valve1 + valve2 klasörleri concat edilir.
+name: skab
+root: ${paths.data_root}/skab
+
+# Concat edilecek alt gruplar; her CSV source_file metadata ile etiketlenir.
+groups: [valve1, valve2]
+
+# Modele ASLA girmeyecek sütunlar (PDF açıkça yasaklıyor — bkz. FAZ 1 testleri).
+label_column: anomaly
+exclude_columns: [datetime, anomaly, changepoint, source_group, source_file]
+
+# Sensör sütunlarında NaN/Inf politikası: 'drop' (satır at) | 'ffill'.
+nan_policy: drop
+
+# Fail-fast doğrulama (tests/test_data_paths.py). Her grup en az bu kadar CSV içermeli.
+expected_groups: [valve1, valve2]
+expected_min_files_per_group: 1
+file_glob: "*.csv"
