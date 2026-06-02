@@ -144,31 +144,16 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 0 — Proje İskeleti & Veri Seti Doğrulama
-**Sorumlu: Kerem**
+### FAZ 0 — Proje İskeleti & Veri Seti Doğrulama ✅
+**Sorumlu: Kerem** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-#### A — Testler (önce commit'le)
-- [ ] `tests/test_environment.py`: PyTorch import + CUDA available kontrolü (varsa).
-- [ ] `tests/test_data_paths.py`: `data/skab/` ve `data/batadal/` klasörlerinin varlığını ve beklenen dosya sayısını doğrula (fail-fast).
-- [ ] **Testleri commit'le.**
+**Yapıldı:** `src/` paket ağacı + `config/` Hydra grupları (data/model/experiment/device) + `environment.yml`/`requirements.txt`/`pyproject.toml`. Ortam ve veri-yolu testleri (`test_environment.py`, `test_data_paths.py`) → **18 passed, 1 skipped** (CUDA, CPU ortamı), log `test-logs/faz-0.txt`. `scripts/download_data.py` ile SKAB (20 CSV) + BATADAL TD2 indirildi + SHA256 doğrulama. `scripts/hydra_sanity.py` Hydra compose+override doğruladı. EDA notebook çalıştırıldı → `results/tables/eda_summary.csv` + `eda_skab_per_file.csv` + `results/figures/eda_batadal_attflag_timeline.png`. `DECISIONS.md` oluşturuldu.
 
-#### B — Uygulama
-- [ ] Repo oluştur, klasör iskeletini yukarıdaki yapıya göre kur.
-- [ ] `environment.yml` ve `requirements.txt` yaz (PyTorch, scikit-learn, pyts, hydra-core, python-Levenshtein, pytest, networkx, matplotlib, seaborn, scipy).
-- [ ] `.gitignore`: `outputs/`, `data/`, `__pycache__/`, `*.pyc`, `.ipynb_checkpoints/`, `.hydra/`.
-- [ ] SKAB ve BATADAL verilerini indir, `data/` altına yerleştir. README'ye indirme talimatı + dosya hash kontrol script'i yaz.
-- [ ] **Minimal Hydra sanity test:** 3-satır `@hydra.main` ile config yükleme + override → tek hücrede çalıştığını doğrula. (Hydra learning curve sorununu erkenden tespit et; tıkanırsa fallback pure argparse+YAML.)
-- [ ] `config/config.yaml` iskeletini kur (Hydra defaults list ile).
-- [ ] **EDA sanity notebook** (`notebooks/01_data_exploration.ipynb`) — bu **karar verici**, sadece keşif değil:
-  - SKAB: dosya başına satır sayısı, anomaly oranı tablosu (StratifiedGroupKFold için fizibilite).
-  - SKAB: sensör değişkenlerinde NaN/Inf kontrolü.
-  - BATADAL: `ATT_FLAG` zaman ekseninde dağılım grafiği → eğitim setinde anomali kalıyor mu? (Risk #8)
-  - BATADAL: tüm sensörlerde PCA fit → PC1'in cumulative explained variance ratio'sunu yazdır (Risk #6). Eğer PC1 < %25 → README'ye sınırlılık notu girer.
-  - Çıktı: `results/figures/eda_batadal_attflag_timeline.png`, `results/tables/eda_summary.csv`.
-- [ ] `DECISIONS.md` oluştur: yukarıdaki "Yorum Kararları" tablosunu buraya kopyala. Bu dosya sunum savunması için her zaman elde olacak; yeni karar gerekirse buraya eklenir.
-- [ ] Testleri çalıştır → `test-logs/faz-0.txt` olarak kaydet ve commit'le.
-- [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye yaz.
+**EDA kararları:** BATADAL **supervised fizibıl** (219 saldırı satırı ~%5.2; `ATT_FLAG=-999`→normal). BATADAL **PC1=%20.3 < %25** → README sınırlılık notu (Risk #6). SKAB anomaly oranı dosya başına %31–40, NaN/Inf yok → StratifiedGroupKFold uygun.
+
+**Not:** `.gitignore` `data/`→`/data/` köke sabitlendi (aksi halde `config/data/` yanlışlıkla ignore oluyordu).
+
+📌 Commit: `3c5ace1` · v1 (iskelet+config+testler) — `22c2cb9` · v2 (veri indirme+EDA)
 
 ---
 
@@ -199,7 +184,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [ ] `src/data/noise.py`: `add_gaussian_noise(X, sigma_ratio, train_std)` — config'ten sigma_ratio.
 - [ ] Testleri çalıştır → `test-logs/faz-1.txt`.
 - [ ] **AGENTS.md'yi güncelle (BATADAL supervised/unsupervised kararı dahil).**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye yaz.
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
 
 ---
 
@@ -234,7 +219,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [ ] `src/automata/classifier.py`: `predict(sequence)` window-level kararlar → sample-level broadcast. Path probability log-space. Threshold train percentile'ından gelir.
 - [ ] Testleri çalıştır → `test-logs/faz-2.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye yaz.
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
 
 ---
 
@@ -259,7 +244,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [ ] `src/models/dl_trainer.py`: Ortak training loop. Inputs: model, train_loader, val_loader, config. Outputs: trained model + history (loss/metric per epoch). Seed setter + early stopping + AdamW + **NaN/Inf guard** (loss NaN ise raise) + **checkpoint** (her epoch en iyi val loss model state'i kaydet).
 - [ ] Testleri çalıştır → `test-logs/faz-3.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye yaz.
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
 
 ---
 
@@ -287,7 +272,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [ ] Örnek karar çıktısı `results/decisions_samples/` altına JSON olarak kaydet (en az 5 örnek: 2 seen normal, 2 seen anomaly, 1 unseen).
 - [ ] Testleri çalıştır → `test-logs/faz-4.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye yaz.
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
 
 ---
 
@@ -316,7 +301,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [ ] Sanity run: 1 seed × 1 model × 1 senaryo → end-to-end çalışıyor mu?
 - [ ] Testleri çalıştır → `test-logs/faz-5.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye yaz.
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
 
 ---
 
@@ -342,7 +327,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [ ] Doğal unseen rate raporu: test setinde sözlük dışı pattern oranı (veri seti × parametre kombinasyonu).
 - [ ] Testleri çalıştır → `test-logs/faz-6.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye yaz.
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
 
 ---
 
@@ -364,7 +349,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [ ] README için parametre etkisi yorumu (ham veriden).
 - [ ] Testleri çalıştır → `test-logs/faz-7.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye yaz.
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
 
 ---
 
@@ -398,7 +383,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [ ] `docker-compose` benzeri yok — Python ortamı için `environment.yml` + README'de kurulum kontrol.
 - [ ] Son sanity run: temiz clone → `conda env create` → `pytest` → tüm green → bir baseline run.
 - [ ] **AGENTS.md'yi güncelle (proje tamamlandı).**
-- [ ] **Final akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye yaz.
+- [ ] **Final akışı** (bkz. *Commit & Faz Akışı*).
 - [ ] **(Repo public yapılacaksa — en son, her şey bittiğinde, ayrı bir SİLME commit'i olarak)** Türkçe planları + PDF'leri (`AGENTS.md`, `docs/`, varsa `DECISIONS.md`) `git rm` ile sil ve commit'le. **Kullanıcı onayı zorunlu.**
   - Not: Bu, dosyaları yalnızca **güncel durumdan** kaldırır; eski commit'lerde görünmeye devam ederler. Repo private kaldığı sürece sorun değil. (Geçmişten tamamen silmek istenmiyor — riskli bulundu.)
 

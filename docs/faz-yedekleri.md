@@ -38,3 +38,40 @@
 - [ ] Testleri çalıştır → `test-logs/faz-0.txt` olarak kaydet ve commit'le.
 - [ ] **AGENTS.md'yi güncelle.**
 - [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı bu dosyaya yaz.
+
+### FAZ 0 — Ne Yaptık (sade anlatım)
+
+Projeye temiz bir **iskelet** kurduk: kodun yaşayacağı klasörler (`src/`), ayarların
+tutulacağı yer (`config/`), test klasörü, küçük yardımcı script'ler ve sonuç klasörleri.
+Birkaç terimi kısaca açıklayalım:
+
+- **Hydra:** Tüm ayarları (pencere boyutu, öğrenme hızı, seed gibi) kodun *içine gömmek*
+  yerine ayrı `.yaml` dosyalarında tutmamızı sağlayan bir araç. Böylece bir sayıyı
+  değiştirmek için kodu kurcalamıyoruz; komut satırından `model=lstm` deyip
+  değiştirebiliyoruz. Bunun çalıştığını küçük bir deneme script'iyle (`hydra_sanity.py`)
+  doğruladık.
+- **Test (pytest):** Programın "her şey yerli yerinde mi?" diye kendi kendini kontrol
+  etmesi. İki test yazdık: biri gerekli kütüphaneler kurulu mu (PyTorch vb.) diye bakıyor,
+  diğeri veri dosyaları doğru yere indirilmiş mi diye bakıyor. **18 test geçti**, 1 tanesi
+  atlandı (o test ekran kartı/GPU isteyen bir test; bu bilgisayarda GPU sürümü kurulu
+  olmadığı için atlandı — sorun değil, ağır işleri zaten Colab'da koşturacağız).
+- **Veri:** İki hazır veri setini (SKAB ve BATADAL) internetten indiren bir script yazdık.
+  Bu script aynı zamanda dosyaların **bozulmadan** indiğini bir tür parmak izi (SHA256)
+  ile kontrol ediyor. SKAB'dan 20 dosya, BATADAL'dan 1 büyük dosya indi.
+- **Keşif (EDA):** Veriye ilk bakışı yapan bir defter (notebook) hazırladık ve çalıştırdık.
+  Bu sadece "bakıp geçmek" değil, **karar verdiren** bir adım. Öğrendiklerimiz:
+  - SKAB'da arızalı/normal oranı dosyalar arası dengeli (~%31–40), eksik/bozuk değer yok →
+    veriyi adil bölebiliriz.
+  - BATADAL'ın eğitim verisinde gerçekten **saldırı örnekleri var** (219 satır) → modeli
+    "etiketli" öğretebiliriz.
+  - Ama BATADAL'da tek bir "özet sinyal" (PC1) bilginin sadece **%20'sini** taşıyor.
+    Otomata modeli tek sinyalle çalıştığı için bu bir **kısıt**; bunu README'ye dürüstçe
+    not düştük.
+
+Tüm bunları **iki commit** halinde kaydettik (önce iskelet+ayarlar+testler, sonra
+veri indirme+keşif). Ayrıca küçük bir hata yakalayıp düzelttik: ayar dosyalarının olduğu
+`config/data/` klasörü, ham verinin `data/` klasörüyle karıştığı için yanlışlıkla
+"görmezden gelinenler" listesine düşüyordu; kuralı sadece ana `data/` klasörünü
+kapsayacak şekilde sıkılaştırdık.
+
+📌 Commit: `3c5ace1` · v1 — `22c2cb9` · v2
