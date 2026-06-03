@@ -188,28 +188,14 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 3 — Derin Öğrenme Modelleri
-**Sorumlu: Efe**
+### FAZ 3 — Derin Öğrenme Modelleri ✅
+**Sorumlu: Efe** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-#### A — Testler (önce commit'le)
-- [ ] `test_dl_models.py`: LSTM forward pass → çıktı şekli `(batch, n_classes)`.
-- [ ] `test_dl_models.py`: 1D-CNN forward pass → aynı şekilde.
-- [ ] `test_dl_models.py`: Fixed seed (42) ile iki kez eğit → aynı validation loss (reproducibility — `cudnn.deterministic=True`).
-- [ ] `test_dl_models.py`: Early stopping → patience=5, val_loss 5 epoch düşmezse durur.
-- [ ] `test_dl_models.py`: Sequence window mantığı → input shape `(batch, seq_len, features)` doğru, window `source_file` boundary'ye saygılı.
-- [ ] `test_dl_models.py`: NaN/Inf guard → loss NaN olursa training durur, anlamlı hata mesajı.
-- [ ] `test_dl_models.py`: Checkpoint save/load → model state_dict diske yazılıyor, yüklendiğinde aynı prediction veriyor.
-- [ ] **Testleri commit'le.**
+**Yapıldı:** `src/models/` katmanı. `base.py` (`BaseModel` ABC arayüzü + `TorchSequenceClassifier` ortak taban: fit/predict/predict_proba/save/load), `lstm.py` (2 katmanlı LSTM + head), `cnn1d.py` (Conv1D+BN+ReLU+MaxPool+global pool+head), `gru.py` (opsiyonel 3. model), `dl_trainer.py` (ortak loop: `set_seed`+cudnn deterministic, AdamW, **NaN/Inf guard**, early stopping patience, en iyi-val **checkpoint** restore, `arrays_to_loader`). Tüm hyperparam'lar config'ten; girdi `(batch, seq_len, features)`, FAZ 1 `windowed_view` ile uyumlu (`source_file` sınırına saygılı). Test: **77 passed, 1 skipped** (CUDA), log `test-logs/faz-3.txt`.
 
-#### B — Uygulama
-- [ ] `src/models/base.py`: `BaseModel` ABC — `fit`, `predict`, `predict_proba`, `save`, `load`.
-- [ ] `src/models/lstm.py`: 2-katmanlı LSTM + linear head. Hyperparam'lar config'ten (hidden_size, num_layers, dropout, learning_rate).
-- [ ] `src/models/cnn1d.py`: Conv1D + BatchNorm + ReLU + MaxPool + linear head. Hyperparam'lar config'ten.
-- [ ] `src/models/gru.py`: **Opsiyonel** — LSTM'in karşılığı. PDF "en az iki" diyor, üçüncü model bonus.
-- [ ] `src/models/dl_trainer.py`: Ortak training loop. Inputs: model, train_loader, val_loader, config. Outputs: trained model + history (loss/metric per epoch). Seed setter + early stopping + AdamW + **NaN/Inf guard** (loss NaN ise raise) + **checkpoint** (her epoch en iyi val loss model state'i kaydet).
-- [ ] Testleri çalıştır → `test-logs/faz-3.txt`.
-- [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+**Not:** BATADAL supervised olduğundan (FAZ 1) `autoencoder.py` gerekmedi — modeller `n_classes=2` binary sınıflandırıcı. Reproducibility CPU'da bit-aynı val loss ile doğrulandı.
+
+📌 Commit: `bdb1a6e` · v7 (testler) — `5c05f83` · v8 (modeller + trainer)
 
 ---
 
