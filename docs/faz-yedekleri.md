@@ -75,3 +75,68 @@ veri indirme+keşif). Ayrıca küçük bir hata yakalayıp düzelttik: ayar dosy
 kapsayacak şekilde sıkılaştırdık.
 
 📌 Commit: `3c5ace1` · v1 — `22c2cb9` · v2
+
+---
+
+## FAZ 1 — Başlangıç Yedeği
+
+**Sorumlu: Efe**
+
+### A — Testler (önce commit'le)
+- [ ] `test_data_loaders.py`: SKAB loader → `source_group ∈ {valve1, valve2}` ve `source_file` doldurulmuş, `anomaly` sütunu binary.
+- [ ] `test_data_loaders.py`: SKAB loader → `datetime`, `changepoint`, `source_group`, `source_file` model girdisinde **yok** (PDF açıkça yasaklıyor).
+- [ ] `test_data_loaders.py`: SKAB sensör sütunlarında NaN/Inf yok (loader temizliyor).
+- [ ] `test_data_loaders.py`: BATADAL loader → sadece `Training Dataset 2` yüklü, zaman bilgisi modele girmiyor, NaN handling (ffill veya dropna config'te).
+- [ ] `test_preprocessing.py`: Normalize `fit_transform` train'de, `transform` valid/test'te. Test verisinin mean/std'si train scaler'a göre.
+- [ ] `test_preprocessing.py`: PCA → `n_components=1` (otomata için), train'de fit, transform her yerde.
+- [ ] `test_data_leakage.py`: scaler/PCA mock'la → `fit()` çağrılarında **sadece** train verisi argüman olarak görünüyor, valid/test asla. Aksi durumda test fail.
+- [ ] `test_splits.py`: SKAB GroupKFold → aynı `source_file` aynı anda train+test'te yok.
+- [ ] `test_splits.py`: SKAB StratifiedGroupKFold (varsa) → fold'lar arası anomaly oranı varyansı düşük.
+- [ ] `test_splits.py`: BATADAL temporal split → %60/20/20, sıra korunmuş (timestamp monoton), split sınırında veri tekrarı yok.
+- [ ] `test_window_boundary.py`: Sliding window üretimi `source_file` sınırını **aşmıyor**. İki dosya concat edildiyse, dosya değişim noktasında pencere yok.
+- [ ] `test_noise.py`: Gaussian noise `sigma_ratio × train_std` ile uygulanıyor, normalize **sonrası**.
+- [ ] **Testleri commit'le.**
+
+### B — Uygulama
+- [ ] `src/data/skab_loader.py`: valve1 + valve2 klasörlerini concat, `source_group`/`source_file` ekle, sensör sütunlarını ayır, NaN sanity check.
+- [ ] `src/data/batadal_loader.py`: Training Dataset 2 oku, etiket sütununu tespit et (büyük olasılıkla `ATT_FLAG`, README'ye not düş), zaman sıralı, NaN ffill.
+- [ ] **BATADAL supervised/unsupervised kararı:** Faz 0 EDA çıktısına bak. Eğer eğitim split'inde anomali kalmıyorsa → unsupervised branch'i hazırla (autoencoder-tabanlı, ayrı `src/models/autoencoder.py` placeholder + `DECISIONS.md`'ye karar olarak yazılır). Kalıyorsa supervised devam.
+- [ ] `src/data/preprocessing.py`: `Normalizer` ve `PCAReducer` sınıfları — `fit(train)`, `transform(X)` interface'i.
+- [ ] `src/data/splits.py`: `skab_stratified_groupkfold(n_splits=5)` (fallback `GroupKFold`), `batadal_temporal_split(0.6, 0.2, 0.2)`, `windowed_view(X, source_file, window_size)` — dosya sınırını saygılı.
+- [ ] `src/data/noise.py`: `add_gaussian_noise(X, sigma_ratio, train_std)` — config'ten sigma_ratio.
+- [ ] Testleri çalıştır → `test-logs/faz-1.txt`.
+- [ ] **AGENTS.md'yi güncelle (BATADAL supervised/unsupervised kararı dahil).**
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+
+### FAZ 1 — Ne Yaptık (sade anlatım)
+
+Bu fazda projenin "veriyi okuyup düzene sokan" katmanını yazdık: ham CSV dosyalarını
+alıp modellerin anlayacağı temiz tablolara çeviren kısım. Birkaç terim:
+
+- **Loader (yükleyici):** Diskteki CSV'leri okuyup tek tabloya toplayan kod. SKAB için
+  iki klasördeki (valve1, valve2) dosyaları birleştirdik ve her satıra "bu hangi
+  dosyadan geldi?" bilgisini (`source_file`) ekledik. Bu önemli: ileride pencere
+  kaydırırken iki ayrı dosyayı yanlışlıkla birbirine yapıştırmayalım diye.
+- **Normalize:** Farklı ölçekteki sensörleri (biri 0–1, biri 0–1000) ortak ölçeğe
+  çekmek. Kritik kural: bu ayarı **sadece eğitim verisinden** öğreniriz, test verisine
+  aynısını uygularız — yoksa "kopya çekmiş" (data leakage) oluruz. Bunu mekanik bir
+  testle (mock) garanti altına aldık.
+- **PCA:** Çok sayıda sensörü tek bir "özet sinyale" indirgeme; otomata tek sinyalle
+  çalıştığı için gerekli.
+- **Split (bölme):** Veriyi eğitim/doğrulama/test'e ayırma. SKAB'da aynı dosya iki
+  parçaya düşmesin diye grup-bazlı; BATADAL'da zaman sırası bozulmasın diye zaman-sıralı
+  (ilk %60 eğitim, sonra %20 + %20).
+- **Gürültü (noise):** Sinyale kontrollü rastgelelik ekleyip modelin dayanıklılığını
+  ölçmek için. Aynı tohumla (seed) hep aynı gürültü çıksın diye tekrarlanabilir yaptık.
+
+Önce testleri yazıp commit ettik (TDD: önce "ne istediğimiz", sonra "nasıl"ı). Sonra
+kodu yazdık. Testlerden biri gerçek bir hatayı yakaladı: BATADAL dosyasında virgüllerden
+sonra boşluk olduğu için sayılar yanlış okunuyordu; düzelttik.
+
+Önemli karar: BATADAL'ı "etiketli" (supervised) öğretebilir miyiz? Gerçek veriyle
+kontrol ettik — eğitim parçasında 102 saldırı örneği var, yani evet. Böylece yedek
+plandaki "etiketsiz" yola (autoencoder) hiç gerek kalmadı.
+
+Sonuç: **42 test geçti, 1 tanesi (GPU testi) atlandı.** İki commit: testler + kod.
+
+📌 Commit: `7b877ca` · v3 — `d617a8d` · v4

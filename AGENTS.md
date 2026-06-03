@@ -22,6 +22,7 @@ AGENTS.md'yi okunur tutmak için aşağıdaki bölümler ayrı dosyalara taşın
 | Deney Matrisi | [docs/deney-matrisi.md](docs/deney-matrisi.md) | İki aşamalı tasarım, ~216 run boyut kontrolü. |
 | Yorum Kararları | [docs/yorum-kararlari.md](docs/yorum-kararlari.md) | PDF'de açık olmayan 9 noktada akademik yorumumuz + savunma. |
 | Faz Yedekleri | [docs/faz-yedekleri.md](docs/faz-yedekleri.md) | Faz arşivi: commit sonrası kısaltılan adımların tam hali + sade anlatım burada birikir (silinmez). |
+| Hata Kayıtları | [docs/hata-kayitlari.md](docs/hata-kayitlari.md) | Bug log: geliştirmede çıkan **her hata** eşzamanlı, şablonlu kaydedilir; rapor (FAZ 8) "karşılaşılan sorunlar" bölümünü besler. |
 
 > **📄 Subject PDF'leri:** `docs/yazlab2_v3.pdf` (ana) ve `docs/yazlab2-EK.pdf` (ek), hocanın ödev metinleridir. Bu plan zaten onlardan analiz edilerek üretildi. **Gerçekten yanıt bulunamayan bir soru olmadıkça açılmaz.** Detay: [docs/klasor-yapisi.md](docs/klasor-yapisi.md).
 
@@ -109,6 +110,7 @@ Risk analizi sonrası alınan, PDF'de açıkça yazmayan ama uygulama tutarlıl�
 - Her commit mantıklı ve açıklayıcı olmalı. Her iki üye eşit commit yükü taşımalı (eski projedeki 11–11 dengesi hedef).
 - Branch stratejisi: Branch yönetimi kullanıcılar tarafından elle yapılır; faz sonunda push edilir.
 - **Test logları:** Her fazın B kısmı bittiğinde `pytest -v` çıktısı `test-logs/faz-N.txt`'ye kaydedilip commit'lenir.
+- **Hata kaydı (ZORUNLU):** Geliştirme sırasında bir hata çıktığında (test fail, runtime error, veri/format sorunu, ortam engeli) **o anda** [docs/hata-kayitlari.md](docs/hata-kayitlari.md)'ye şablonlu bir kayıt eklenir (HATA-NNN). Çözülünce **Durum** güncellenir, kayıt silinmez. Bu kayıtlar raporun "karşılaşılan sorunlar / lessons learned" bölümünü besler.
 - Rapor README.md olarak GitHub'da Markdown + Mermaid ile yazılır (FAZ 8'de toplu).
 - Yorum gerektiren tasarım kararları `DECISIONS.md`'de gerekçeleriyle saklanır (sunum savunması için).
 - İletişim dili: Kullanıcıya bir iş tamamlandığında **sade, herkesin anlayacağı bir dille** açıklama yapılır (bkz. Commit & Faz Akışı, madde 5).
@@ -157,34 +159,16 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 1 — Veri Yükleme & Ön İşleme
-**Sorumlu: Efe**
+### FAZ 1 — Veri Yükleme & Ön İşleme ✅
+**Sorumlu: Efe** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-#### A — Testler (önce commit'le)
-- [ ] `test_data_loaders.py`: SKAB loader → `source_group ∈ {valve1, valve2}` ve `source_file` doldurulmuş, `anomaly` sütunu binary.
-- [ ] `test_data_loaders.py`: SKAB loader → `datetime`, `changepoint`, `source_group`, `source_file` model girdisinde **yok** (PDF açıkça yasaklıyor).
-- [ ] `test_data_loaders.py`: SKAB sensör sütunlarında NaN/Inf yok (loader temizliyor).
-- [ ] `test_data_loaders.py`: BATADAL loader → sadece `Training Dataset 2` yüklü, zaman bilgisi modele girmiyor, NaN handling (ffill veya dropna config'te).
-- [ ] `test_preprocessing.py`: Normalize `fit_transform` train'de, `transform` valid/test'te. Test verisinin mean/std'si train scaler'a göre.
-- [ ] `test_preprocessing.py`: PCA → `n_components=1` (otomata için), train'de fit, transform her yerde.
-- [ ] `test_data_leakage.py`: scaler/PCA mock'la → `fit()` çağrılarında **sadece** train verisi argüman olarak görünüyor, valid/test asla. Aksi durumda test fail.
-- [ ] `test_splits.py`: SKAB GroupKFold → aynı `source_file` aynı anda train+test'te yok.
-- [ ] `test_splits.py`: SKAB StratifiedGroupKFold (varsa) → fold'lar arası anomaly oranı varyansı düşük.
-- [ ] `test_splits.py`: BATADAL temporal split → %60/20/20, sıra korunmuş (timestamp monoton), split sınırında veri tekrarı yok.
-- [ ] `test_window_boundary.py`: Sliding window üretimi `source_file` sınırını **aşmıyor**. İki dosya concat edildiyse, dosya değişim noktasında pencere yok.
-- [ ] `test_noise.py`: Gaussian noise `sigma_ratio × train_std` ile uygulanıyor, normalize **sonrası**.
-- [ ] **Testleri commit'le.**
+**Yapıldı:** `src/data/` katmanı kuruldu. `skab_loader.py` (valve1+valve2 concat, `source_group`/`source_file` metadata, NaN/Inf temizliği), `batadal_loader.py` (Training Dataset 2, `ATT_FLAG`→binary, sütun adı strip), `preprocessing.py` (`Normalizer`+`PCAReducer` yalnız train-fit, `apply_nan_policy`), `splits.py` (`StratifiedGroupKFold`/`GroupKFold` fallback, temporal %60/20/20, `windowed_view` — `source_file` sınırına saygılı), `noise.py` (Gaussian, normalize sonrası, seed'li). Ortak `LoadedDataset` konteyneri (`dataset.py`). Config'e `sep`/`attack_value`/`skipinitialspace` eklendi. Test: **42 passed, 1 skipped** (CUDA), log `test-logs/faz-1.txt`.
 
-#### B — Uygulama
-- [ ] `src/data/skab_loader.py`: valve1 + valve2 klasörlerini concat, `source_group`/`source_file` ekle, sensör sütunlarını ayır, NaN sanity check.
-- [ ] `src/data/batadal_loader.py`: Training Dataset 2 oku, etiket sütununu tespit et (büyük olasılıkla `ATT_FLAG`, README'ye not düş), zaman sıralı, NaN ffill.
-- [ ] **BATADAL supervised/unsupervised kararı:** Faz 0 EDA çıktısına bak. Eğer eğitim split'inde anomali kalmıyorsa → unsupervised branch'i hazırla (autoencoder-tabanlı, ayrı `src/models/autoencoder.py` placeholder + `DECISIONS.md`'ye karar olarak yazılır). Kalıyorsa supervised devam.
-- [ ] `src/data/preprocessing.py`: `Normalizer` ve `PCAReducer` sınıfları — `fit(train)`, `transform(X)` interface'i.
-- [ ] `src/data/splits.py`: `skab_stratified_groupkfold(n_splits=5)` (fallback `GroupKFold`), `batadal_temporal_split(0.6, 0.2, 0.2)`, `windowed_view(X, source_file, window_size)` — dosya sınırını saygılı.
-- [ ] `src/data/noise.py`: `add_gaussian_noise(X, sigma_ratio, train_std)` — config'ten sigma_ratio.
-- [ ] Testleri çalıştır → `test-logs/faz-1.txt`.
-- [ ] **AGENTS.md'yi güncelle (BATADAL supervised/unsupervised kararı dahil).**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+**BATADAL supervised kararı kesinleşti:** Gerçek veride zaman sıralı train split'inde **102 saldırı** (toplam 219, %5.24) → supervised yol geçerli, autoencoder fallback'e **gerek yok** (`src/models/autoencoder.py` oluşturulmadı; bkz. `DECISIONS.md`). `ATT_FLAG`: `1→1` (saldırı), `-999→0` (etiketsiz=normal), `attack_value` config'ten.
+
+**Not:** TDD bir gerçek bug yakaladı — BATADAL CSV'de virgül sonrası boşluk (` 1.1`, ` `) string olarak okunup sayıya çevrilemiyordu; loader `skipinitialspace` ile temizliyor (`DECISIONS.md`).
+
+📌 Commit: `7b877ca` · v3 (testler) — `d617a8d` · v4 (loader/preprocessing/splits/noise)
 
 ---
 

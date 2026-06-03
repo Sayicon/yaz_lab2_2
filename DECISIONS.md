@@ -59,3 +59,27 @@ Bunlar PDF'de açıkça yazmıyor ama uygulama tutarlılığı için zorunlu:
   Karar #9 (DL'ler tüm sensörleri kullanır) bu kısıtı bilinçli olarak dengeler.
 - **SKAB split stratejisi:** Dosya başına anomali oranı %31–40 aralığında (dengeli) →
   `StratifiedGroupKFold` sorunsuz uygulanabilir; sensörlerde NaN/Inf yok.
+
+### BATADAL supervised kararı kesinleşti (2026-06-03)
+
+FAZ 1 loader'ı + zaman sıralı %60/20/20 split gerçek veri üzerinde çalıştırıldı
+(`src/data/batadal_loader.py` + `src/data/splits.py`). Toplam 4177 satır, 219 saldırı
+(%5.24). Zaman sıralı bölme sonrası saldırı dağılımı:
+
+| Blok | Saldırı | Satır |
+|---|---|---|
+| Train (ilk %60) | **102** | 2506 |
+| Valid (%20) | 37 | 835 |
+| Test (son %20) | 80 | 836 |
+
+→ Eğitim split'inde **102 saldırı** kalıyor; **supervised yol kesinleşti** (Karar #6).
+Unsupervised/autoencoder fallback'e gerek yok, `src/models/autoencoder.py` placeholder'ı
+oluşturulmadı. `ATT_FLAG` binary eşlemesi: `1 → 1` (saldırı), `-999 → 0` (etiketsiz =
+normal); `attack_value` config'ten okunur (`config/data/batadal.yaml`).
+
+### BATADAL CSV format kuirki (2026-06-03)
+
+Gerçek BATADAL dağıtımında virgülden sonra boşluk var (` L_T1`, ` 1.1`) ve sütun
+adlarında baştaki boşluk bulunuyor. Loader `skipinitialspace=true` (config) + sütun
+adı strip ile bunu temizler. Bu sorun TDD ile (`test_batadal_no_nan_in_sensors_after_ffill`)
+yakalandı.
