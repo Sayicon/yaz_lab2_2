@@ -9,6 +9,12 @@ training_file: BATADAL_dataset04.csv
 label_column: ATT_FLAG
 exclude_columns: [DATETIME, ATT_FLAG]
 
+# CSV ayracı. BATADAL'da virgülden sonra boşluk var (' L_T1', ' 1.1') → skipinitialspace.
+sep: ","
+skipinitialspace: true
+# ATT_FLAG → binary: saldırı değeri 1; diğer (-999 = etiketsiz → normal) 0 olur.
+attack_value: 1
+
 # Zaman sıralı split oranları (train/valid/test).
 temporal_split: [0.6, 0.2, 0.2]
 

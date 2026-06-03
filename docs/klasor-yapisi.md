@@ -86,9 +86,10 @@ yaz_lab2_proje2/
 ├── src/
 │   ├── __init__.py
 │   ├── data/
+│   │   ├── dataset.py                 # LoadedDataset konteyneri (frame + feature_columns + label)
 │   │   ├── skab_loader.py             # valve1+valve2 concat, source_file metadata
 │   │   ├── batadal_loader.py          # Training Dataset 2, zaman sıralı split
-│   │   ├── preprocessing.py           # normalize (train-fit), PCA (train-fit)
+│   │   ├── preprocessing.py           # normalize (train-fit), PCA (train-fit), apply_nan_policy
 │   │   ├── noise.py                   # Gaussian noise injection (normalize sonrası)
 │   │   ├── unseen_synthesizer.py      # YENİ: sentetik unseen pattern üretimi
 │   │   └── splits.py                  # GroupKFold (SKAB), temporal split (BATADAL), windowed_view
