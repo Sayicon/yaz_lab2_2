@@ -119,20 +119,25 @@ Risk analizi sonrası alınan, PDF'de açıkça yazmayan ama uygulama tutarlıl�
 
 Her fazda şu sıra izlenir. **Adımlar atlanmaz.**
 
+**0) İlerledikçe işaretle.** Ajan bir maddeyi bitirdikçe AGENTS.md'deki ilgili checkbox'ı **o an** `- [x]` yapar (commit'i beklemez). Kullanıcı ilerlemeyi anlık görür; commit ise iş **tamamlanınca** atılır.
+
 **1) Faz başlamadan — yedek al.** Faza başlamadan önce, o fazın AGENTS.md'deki tüm maddeleri (A + B) olduğu gibi [docs/faz-yedekleri.md](docs/faz-yedekleri.md) dosyasına **eklenir** (silme yok, hep en alta eklenir). Bu, ileride kısaltılacak adımların tam halini arşivler.
 
 **2) Commit öncesi onay zorunlu.** Ajan commit atmadan **önce kullanıcıya sorar.** Onay gelmeden commit/push yapılmaz. Onay sonrası commit ve ardı arkasına gelen işler (push, log kaydı, AGENTS.md güncelleme) yapılır.
 
-**3) Commit mesajı kuralı (ÖNEMLİ).** Commit başlıkları ve gövdeleri **doğal, insan eliyle yazılmış gibi** olmalı:
+**3) Commit sayısı: faz başına ~2.** Tipik olarak **2 commit yeterlidir**: (A) testler, (B) uygulama. Sırf doküman güncellemesi (AGENTS.md kısaltma + versiyon notu + sade anlatım) için **ayrı bir 3. commit atılmaz**; bu düzenlemeler çalışma ağacında bırakılıp **bir sonraki commit'e** dahil edilir.
+
+**4) Commit mesajı kuralı (ÖNEMLİ).** Commit başlıkları ve gövdeleri **doğal, insan eliyle yazılmış gibi** olmalı:
    - ❌ `Co-Authored-By: Claude` / `Generated with Claude` / herhangi bir AI/asistan imzası **YAZILMAZ**.
    - ❌ Mesajda "faz", "FAZ N", "agent", "ajan", "otomatik üretildi", "plan adımı" gibi ifadeler **geçmez**. Projenin AI/"vibe coded" olduğunu sezdirecek hiçbir iz bırakılmaz.
    - ✅ Bunun yerine yapılan işe odaklı, normal geliştirici diliyle mesajlar (örn. `add SKAB loader with source_file metadata`, `fix window boundary handling`, `add transition matrix tests`). Konu/modül adı kullanılabilir, faz numarası değil.
 
-**4) Commit sonrası — context kısalt + versiyon notu.** Commit atıldıktan **hemen sonra**:
-   - O fazın AGENTS.md'deki **tamamlanan adımları (checkbox'lar) silinir**, yerine **yapılan işin kısa bir özeti** yazılır. Böylece AGENTS.md zamanla kısalır, güncel ve okunur kalır. (Silinen tam hal zaten 1. adımda yedeklendi.)
-   - Commit'in atıldığı fazın/başlığın **altına**, atılan commit'in kısa hash'i ve artan bir **versiyon numarası** not düşülür. Format: `📌 Commit: \`<kısa-hash>\` · v<N>` (versiyon her commit'te bir artar: v1, v2, …).
+**5) Commit sonrası — context kısalt + versiyon notu.** Commit atıldıktan sonra:
+   - O fazın AGENTS.md'deki **tamamlanan adımları kısa bir özetle değiştirilir** (silinen tam hal 1. adımda yedeklendi). Böylece AGENTS.md zamanla kısalır, okunur kalır.
+   - Fazın başlığının **altına** commit'in kısa hash'i + artan versiyon: `📌 Commit: \`<kısa-hash>\` · v<N>`.
+   - Bu düzenleme **kendi commit'ini almaz** (bkz. madde 3); bir sonraki commit'le birlikte gider.
 
-**5) Sade anlatım.** Verilen iş tamamlandıktan sonra ajan, yaptığını **bir çocuğa anlatır gibi** basit bir dille özetler. Kullanıcının bilmediğini varsaydığı teknik terim varsa, o terimi **kullanmadan önce kısaca açıklar**. Bu sade özet hem kullanıcıya sunulur hem de [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye eklenir.
+**6) Sade anlatım.** Verilen iş tamamlandıktan sonra ajan, yaptığını **bir çocuğa anlatır gibi** basit bir dille özetler. Kullanıcının bilmediğini varsaydığı teknik terim varsa, o terimi **kullanmadan önce kısaca açıklar**. Bu sade özet hem kullanıcıya sunulur hem de [docs/faz-yedekleri.md](docs/faz-yedekleri.md)'ye eklenir.
 
 ---
 
@@ -172,38 +177,14 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 2 — Otomata Pipeline (Çekirdek)
-**Sorumlu: Kerem**
+### FAZ 2 — Otomata Pipeline (Çekirdek) ✅
+**Sorumlu: Kerem** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-#### A — Testler (önce commit'le)
-- [ ] `test_paa_sax.py`: PAA → bilinen sinyalde beklenen segment ortalamaları.
-- [ ] `test_paa_sax.py`: SAX `strategy=normal` → alphabet_size=3 ile sonuç sadece `{a,b,c}` içinden, gauss quantile bölgeleri.
-- [ ] `test_paa_sax.py`: SAX breakpoint'leri **train verisinden** öğreniliyor, test verisi görmüyor (leakage testi).
-- [ ] `test_paa_sax.py`: Sliding window → window=4, stride=1 ile N-3 pattern üretiliyor; `source_file` sınırı korunuyor.
-- [ ] `test_paa_sax.py`: Numerosity reduction kapalı (config kontrol).
-- [ ] `test_transition_matrix.py`: Bilinen pattern dizisinde transition probability manuel hesapla, eşleştir.
-- [ ] `test_transition_matrix.py`: Laplace smoothing → sıfır olasılık yok (`α=1.0` ile minimum prob var).
-- [ ] `test_transition_matrix.py`: Row sums = 1.0 (her state'ten çıkış olasılıkları toplamı, tolerans 1e-9).
-- [ ] `test_transition_matrix.py`: Sparse dict storage → bellek `O(observed_transitions)`, dense matrix değil.
-- [ ] `test_transition_matrix.py`: Log-space hesap → `log_prob` numerik olarak `log(prob)` ile eşit (1e-9 tolerans).
-- [ ] `test_unseen_handler.py`: **PDF'de zorunlu.** "adc" pattern'ı, sözlükte {abc, abd, xyz} varken → "abc" döner (distance=1).
-- [ ] `test_unseen_handler.py`: Aynı distance'ta iki aday → deterministik tie-breaking (alfabetik ilk). Sorted list olarak tutulan sözlük garanti.
-- [ ] `test_unseen_handler.py`: Aynı input, farklı Python session → aynı output (set iteration determinism).
-- [ ] `test_unseen_handler.py`: Boş sözlük → anlamlı exception.
-- [ ] `test_classifier.py`: Sequence path probability → log-space çarpım, underflow yok (1000-step sequence test).
-- [ ] `test_classifier.py`: Anomaly threshold → train path prob dağılımının 5. percentile'ı, config override edilebilir.
-- [ ] **Testleri commit'le.**
+**Yapıldı:** `src/automata/` çekirdeği kuruldu. `sax.py` (durumlu SAX — breakpoint'ler yalnız train'de fit, `normal` strateji gauss eşikleri leakage'a kapalı; `quantile`/`uniform` de var), `paa.py` (pyts PAA 1D wrapper, default identity), `pattern_extractor.py` (sembol akışından window'lu pattern stream, `source_file` sınırına saygılı, numerosity reduction default kapalı), `transition_matrix.py` (sparse dict `{from:{to:count}}` + Laplace α + log-space `path_log_prob`/`transition_prob`, row-sum=1), `unseen_handler.py` (Levenshtein, alfabetik tie-break, session-bağımsız determinizm), `classifier.py` (`AutomatonClassifier` — fit→SAX+pattern+transition+5. percentile threshold; predict→window-level karar sample-level'a broadcast, unseen pattern'lar en yakına eşlenir). Test: **25 yeni test, toplam 67 passed / 1 skipped** (CUDA), log `test-logs/faz-2.txt`.
 
-#### B — Uygulama
-- [ ] `src/automata/paa.py`: pyts.approximation.PiecewiseAggregateApproximation wrapper.
-- [ ] `src/automata/sax.py`: pyts.approximation.SymbolicAggregateApproximation wrapper (`strategy=normal`). Sözlüğü (train'de görülen unique pattern set'i) sorted list olarak sakla. Breakpoint'ler train-fit.
-- [ ] `src/automata/pattern_extractor.py`: SAX string'inden window'lu pattern stream; `source_file` boundary saygılı (pencere dosya sınırını aşamaz). Numerosity reduction config'ten (default False).
-- [ ] `src/automata/transition_matrix.py`: `fit(pattern_stream)` → **sparse dict** `{from_state: {to_state: count}}` + Laplace α config'ten. `transition_prob(from, to)` lazy probability döndürür (smoothing dahil). `log_transition_prob(from, to)` log-space.
-- [ ] `src/automata/unseen_handler.py`: `map_to_nearest(unknown_pattern, sorted_known_list)` — Levenshtein, deterministik tie-break.
-- [ ] `src/automata/classifier.py`: `predict(sequence)` window-level kararlar → sample-level broadcast. Path probability log-space. Threshold train percentile'ından gelir.
-- [ ] Testleri çalıştır → `test-logs/faz-2.txt`.
-- [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+**Tasarım notu:** `window_size` = pattern uzunluğu (her sample bir sembol → PAA default identity, indirgeme istenirse `paa.py` hazır). Anomaly threshold = train geçiş log-olasılıklarının 5. percentile'ı (config'ten override). Geçişler `source_file`/grup sınırını aşmaz.
+
+📌 Commit: `62ff10e` · v5 (testler) — `9678cbb` · v6 (uygulama)
 
 ---
 

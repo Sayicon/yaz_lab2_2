@@ -176,3 +176,40 @@ Sonuç: **42 test geçti, 1 tanesi (GPU testi) atlandı.** İki commit: testler 
 - [ ] Testleri çalıştır → `test-logs/faz-2.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
 - [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+
+### FAZ 2 — Ne Yaptık (sade anlatım)
+
+Bu fazda projenin "açıklanabilir" modelinin beynini yazdık: sayısal sinyali harflere
+çeviren ve "bu harf dizisi normal mi, tuhaf mı?" diye karar veren bir **olasılıksal
+otomata**. Otomata, bir tür "durum makinesi": sinyali küçük desenlere (pattern) böler,
+hangi desenden hangisine geçildiğini sayar ve nadir görülen geçişleri "şüpheli" sayar.
+Terimleri kısaca açıklayalım:
+
+- **SAX (sembolizasyon):** Sürekli sayıları (ör. 0.7, -1.2) birkaç harfe (a, b, c) çevirme.
+  Sayı düşükse 'a', ortaysa 'b', yüksekse 'c' gibi. Bu sınırları (hangi sayı hangi harf)
+  **sadece eğitim verisinden** belirliyoruz; test verisi bu sınırı değiştiremiyor (yine
+  "kopya çekme"yi/leakage'i engellemek için). Bunu mekanik bir testle garanti altına aldık.
+- **PAA:** Bir sinyali daha az noktaya "özetleme" (ortalamalarını alma) aracı. Bizim
+  kurulumumuzda her örnek zaten bir harfe döndüğü için varsayılan olarak "olduğu gibi
+  bırak" modunda; ama gerektiğinde küçültme için hazır.
+- **Pattern (desen) akışı:** Harf dizisinin üzerinde 4'erli pencere kaydırıp ("abca",
+  "bcab" …) desenleri çıkarma. Önemli kural: bir pencere iki farklı dosyayı birleştiremez
+  (FAZ 1'deki `source_file` sınırına saygı).
+- **Transition matrix (geçiş tablosu):** "Hangi desenden hangisine kaç kez geçildi?"
+  sayacı. Bunu **seyrek (sparse)** tutuyoruz — yani sadece gerçekten görülen geçişleri
+  saklıyoruz, boş kutuları değil; böylece bellek şişmiyor. Hiç görülmemiş bir geçişe bile
+  küçük ama sıfırdan büyük bir olasılık veriyoruz (**Laplace smoothing**) ki model
+  "imkânsız" demesin. Olasılıkları çarparken çok küçülüp sıfıra yuvarlanmasın diye
+  **log uzayında** topluyoruz (1000 adımlık dizide bile taşma/underflow olmuyor — test ettik).
+- **Unseen (görülmemiş) desen:** Testte daha önce hiç görülmemiş bir desen çıkarsa, ona en
+  **benzeyen** bilinen deseni buluyoruz (harf farkı = Levenshtein mesafesi). Beraberlik
+  olursa hep alfabetik ilki seçiliyor → aynı girdi her zaman aynı sonucu verir (deterministik).
+- **Karar (threshold):** Eğitimde gördüğümüz geçiş olasılıklarının dağılımına bakıp en
+  düşük %5'i "anomali eşiği" yapıyoruz. Test sırasında bir pencerenin geçiş olasılığı bu
+  eşiğin altındaysa o pencere "anormal" sayılıp içindeki tüm satırlara aynı etiket veriliyor
+  (böylece derin öğrenme modelleriyle **aynı uzunlukta** çıktı çıkıyor, adil karşılaştırma için).
+
+Önce 25 testi yazıp commit ettik (TDD: önce "ne istiyoruz"), sonra kodu yazıp yeşile
+çevirdik. **Toplam 67 test geçti, 1'i (GPU testi) atlandı.** İki commit: testler + kod.
+
+📌 Commit: `62ff10e` · v5 — `9678cbb` · v6
