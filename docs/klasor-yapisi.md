@@ -59,6 +59,7 @@ yaz_lab2_proje2/
 │   ├── deney-matrisi.md
 │   ├── yorum-kararlari.md
 │   ├── faz-yedekleri.md               # faz arşivi (silinmez, eklenir)
+│   ├── hata-kayitlari.md              # bug log — çıkan her hata eşzamanlı kaydedilir (rapor için)
 │   ├── yazlab2_v3.pdf                 # hocanın ana subject'i (gerekmedikçe açılmaz)
 │   └── yazlab2-EK.pdf                 # hocanın ek subject'i (gerekmedikçe açılmaz)
 ├── README.md                          # rapor (faz sonunda doldurulur)

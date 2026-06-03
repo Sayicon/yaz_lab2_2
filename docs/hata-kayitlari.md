@@ -1,0 +1,83 @@
+# Hata Kayıtları (Bug Log)
+
+> **Bu dosya nedir?** Geliştirme sırasında karşılaşılan **tüm hataları** (test başarısızlıkları,
+> çalışma-zamanı hataları, veri/format sorunları, ortam/kurulum engelleri) **anında** ve yapılandırılmış
+> bir biçimde kaydeder. Amaç: proje sonu raporunda (FAZ 8) "karşılaşılan sorunlar ve çözümleri /
+> lessons learned" bölümünü beslemek.
+>
+> **Kural:** Bir hata çıktığında — çözülsün ya da çözülmesin — buraya **eşzamanlı** (o anda) bir kayıt
+> eklenir. Kayıt silinmez; çözülünce **Durum** alanı güncellenir. Yeni hata hep en alta eklenir,
+> ID artar (HATA-001, HATA-002, …).
+
+## Kayıt Şablonu
+
+```
+## HATA-NNN — kısa başlık
+- **Tarih:** YYYY-MM-DD
+- **Faz:** FAZ N
+- **Kategori:** Kod / Veri | Ortam / Araç | Pipeline | Test | Diğer
+- **Önem:** Düşük | Orta | Yüksek (neyi engelledi?)
+- **Belirti:** Gözlenen hata mesajı / yanlış davranış.
+- **Kök neden:** Sorunun gerçek sebebi.
+- **Nasıl yakalandı:** Test adı / komut / gözlem.
+- **Çözüm:** Yapılan düzeltme (dosya, config, komut).
+- **Doğrulama:** Düzeltmeyi kanıtlayan sonuç (test sayısı vb.).
+- **Durum:** ✅ Çözüldü | 🔧 Devam ediyor | ⏸️ Ertelendi
+- **Commit:** kısa hash (varsa)
+- **Rapor notu:** Rapora girecek tek cümlelik çıkarım (opsiyonel).
+```
+
+---
+
+## HATA-001 — BATADAL sensör sütunları string olarak okunuyor
+- **Tarih:** 2026-06-03
+- **Faz:** FAZ 1
+- **Kategori:** Kod / Veri
+- **Önem:** Orta (FAZ 1 test paketini kırıyordu — 23/24)
+- **Belirti:** `tests/test_data_loaders.py::test_batadal_no_nan_in_sensors_after_ffill` FAILED →
+  `ValueError: could not convert string to float: ' '`. Sensör sütunu `<ArrowStringArray>` olarak okunmuştu (` 1.1`, ` `, ` 1.3` …).
+- **Kök neden:** Gerçek BATADAL CSV'sinde virgülden sonra boşluk var (` L_T1`, ` 1.1`) ve sütun
+  adlarının başında boşluk bulunuyor. pandas bu değerleri sayı değil **string** olarak okudu; sensör
+  sütunu sayısal olmadığı için `apply_nan_policy` boşluk hücresini (` `) NaN'e çeviremedi ve `to_numpy(float)` patladı.
+- **Nasıl yakalandı:** TDD — BATADAL loader fixture'ına gerçek dağıtımdaki boşluklar **bilinçli** konmuştu
+  (` L_T1`, boş hücre). Test, kod yazılmadan önce bu davranışı zorunlu kıldı.
+- **Çözüm:** `src/data/batadal_loader.py` → `pd.read_csv(..., skipinitialspace=True)` (config'ten
+  `skipinitialspace`) + `frame.columns = frame.columns.str.strip()`. `config/data/batadal.yaml`'a
+  `skipinitialspace: true` eklendi.
+- **Doğrulama:** FAZ 1 loader testleri 7/7; tam paket **42 passed, 1 skipped** (`test-logs/faz-1.txt`).
+- **Durum:** ✅ Çözüldü
+- **Commit:** `d617a8d`
+- **Rapor notu:** TDD'nin somut faydası — gerçek veri formatı kuirki (boşluklar) kod yazılmadan önce
+  testle yakalandı, sessiz veri bozulması önlendi.
+
+## HATA-002 — conda env oluşturma Hizmet Şartları (ToS) hatasıyla durdu
+- **Tarih:** 2026-06-03
+- **Faz:** FAZ 1 (ortam kurulumu)
+- **Kategori:** Ortam / Araç
+- **Önem:** Orta (env kurulmadan testler koşulamıyordu)
+- **Belirti:** `conda env create -f environment.yml` →
+  `CondaToSNonInteractiveError: Terms of Service have not been accepted for ... pkgs/main, pkgs/r, pkgs/msys2`.
+- **Kök neden:** `environment.yml`'deki `defaults` kanalı Anaconda ToS onayı gerektiriyor; ilk
+  (etkileşimsiz) kurulumda onay verilmemişti.
+- **Nasıl yakalandı:** Arka plan kurulum komutunun çıktısında.
+- **Çözüm:** `conda tos accept --override-channels --channel <main|r|msys2>` üç kanal için çalıştırıldı,
+  ardından `env create` tekrar denendi.
+- **Doğrulama:** `yazlab2` ortamı (Python 3.11.15) başarıyla oluştu; PyTorch/pyts/Levenshtein vb. import edildi.
+- **Durum:** ✅ Çözüldü
+- **Commit:** — (repo dışı, ortam kurulumu)
+- **Rapor notu:** Kurulum talimatına "ilk kez conda kuranlar için ToS kabul adımı" notu düşülebilir.
+
+## HATA-003 — Bash ortamında Python bulunamadı (veri indirme başarısız)
+- **Tarih:** 2026-06-03
+- **Faz:** FAZ 1 (ortam kurulumu)
+- **Kategori:** Ortam / Araç
+- **Önem:** Düşük (alternatif yolla çözüldü)
+- **Belirti:** `python scripts/download_data.py download` → "Python bulunamadı" (exit 49). `python.exe`
+  Windows Store kısayoluna işaret ediyordu; conda/py launcher yoktu.
+- **Kök neden:** Makinede gerçek Python yalnızca boş `C:\Python313`'te; proje bağımlılıkları kurulu değildi.
+- **Nasıl yakalandı:** İndirme komutunun çıktısı.
+- **Çözüm:** Miniconda + `yazlab2` ortamı kuruldu; indirme `conda run -n yazlab2 python scripts/download_data.py download` ile koştu (SKAB 20 CSV + BATADAL indi, SHA256 manifest yazıldı).
+- **Doğrulama:** `data/` dolu; `tests/test_data_paths.py` 3/3 geçti.
+- **Durum:** ✅ Çözüldü
+- **Commit:** — (repo dışı)
+- **Rapor notu:** Ortam standardizasyonu (conda) "bende çalışıyor" sorununu baştan engelliyor.

@@ -22,6 +22,7 @@ AGENTS.md'yi okunur tutmak için aşağıdaki bölümler ayrı dosyalara taşın
 | Deney Matrisi | [docs/deney-matrisi.md](docs/deney-matrisi.md) | İki aşamalı tasarım, ~216 run boyut kontrolü. |
 | Yorum Kararları | [docs/yorum-kararlari.md](docs/yorum-kararlari.md) | PDF'de açık olmayan 9 noktada akademik yorumumuz + savunma. |
 | Faz Yedekleri | [docs/faz-yedekleri.md](docs/faz-yedekleri.md) | Faz arşivi: commit sonrası kısaltılan adımların tam hali + sade anlatım burada birikir (silinmez). |
+| Hata Kayıtları | [docs/hata-kayitlari.md](docs/hata-kayitlari.md) | Bug log: geliştirmede çıkan **her hata** eşzamanlı, şablonlu kaydedilir; rapor (FAZ 8) "karşılaşılan sorunlar" bölümünü besler. |
 
 > **📄 Subject PDF'leri:** `docs/yazlab2_v3.pdf` (ana) ve `docs/yazlab2-EK.pdf` (ek), hocanın ödev metinleridir. Bu plan zaten onlardan analiz edilerek üretildi. **Gerçekten yanıt bulunamayan bir soru olmadıkça açılmaz.** Detay: [docs/klasor-yapisi.md](docs/klasor-yapisi.md).
 
@@ -109,6 +110,7 @@ Risk analizi sonrası alınan, PDF'de açıkça yazmayan ama uygulama tutarlıl�
 - Her commit mantıklı ve açıklayıcı olmalı. Her iki üye eşit commit yükü taşımalı (eski projedeki 11–11 dengesi hedef).
 - Branch stratejisi: Branch yönetimi kullanıcılar tarafından elle yapılır; faz sonunda push edilir.
 - **Test logları:** Her fazın B kısmı bittiğinde `pytest -v` çıktısı `test-logs/faz-N.txt`'ye kaydedilip commit'lenir.
+- **Hata kaydı (ZORUNLU):** Geliştirme sırasında bir hata çıktığında (test fail, runtime error, veri/format sorunu, ortam engeli) **o anda** [docs/hata-kayitlari.md](docs/hata-kayitlari.md)'ye şablonlu bir kayıt eklenir (HATA-NNN). Çözülünce **Durum** güncellenir, kayıt silinmez. Bu kayıtlar raporun "karşılaşılan sorunlar / lessons learned" bölümünü besler.
 - Rapor README.md olarak GitHub'da Markdown + Mermaid ile yazılır (FAZ 8'de toplu).
 - Yorum gerektiren tasarım kararları `DECISIONS.md`'de gerekçeleriyle saklanır (sunum savunması için).
 - İletişim dili: Kullanıcıya bir iş tamamlandığında **sade, herkesin anlayacağı bir dille** açıklama yapılır (bkz. Commit & Faz Akışı, madde 5).
