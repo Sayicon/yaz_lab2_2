@@ -213,3 +213,60 @@ Terimleri kısaca açıklayalım:
 çevirdik. **Toplam 67 test geçti, 1'i (GPU testi) atlandı.** İki commit: testler + kod.
 
 📌 Commit: `62ff10e` · v5 — `9678cbb` · v6
+
+---
+
+## FAZ 3 — Başlangıç Yedeği
+
+**Sorumlu: Efe**
+
+### A — Testler (önce commit'le)
+- [ ] `test_dl_models.py`: LSTM forward pass → çıktı şekli `(batch, n_classes)`.
+- [ ] `test_dl_models.py`: 1D-CNN forward pass → aynı şekilde.
+- [ ] `test_dl_models.py`: Fixed seed (42) ile iki kez eğit → aynı validation loss (reproducibility — `cudnn.deterministic=True`).
+- [ ] `test_dl_models.py`: Early stopping → patience=5, val_loss 5 epoch düşmezse durur.
+- [ ] `test_dl_models.py`: Sequence window mantığı → input shape `(batch, seq_len, features)` doğru, window `source_file` boundary'ye saygılı.
+- [ ] `test_dl_models.py`: NaN/Inf guard → loss NaN olursa training durur, anlamlı hata mesajı.
+- [ ] `test_dl_models.py`: Checkpoint save/load → model state_dict diske yazılıyor, yüklendiğinde aynı prediction veriyor.
+- [ ] **Testleri commit'le.**
+
+### B — Uygulama
+- [ ] `src/models/base.py`: `BaseModel` ABC — `fit`, `predict`, `predict_proba`, `save`, `load`.
+- [ ] `src/models/lstm.py`: 2-katmanlı LSTM + linear head. Hyperparam'lar config'ten (hidden_size, num_layers, dropout, learning_rate).
+- [ ] `src/models/cnn1d.py`: Conv1D + BatchNorm + ReLU + MaxPool + linear head. Hyperparam'lar config'ten.
+- [ ] `src/models/gru.py`: **Opsiyonel** — LSTM'in karşılığı. PDF "en az iki" diyor, üçüncü model bonus.
+- [ ] `src/models/dl_trainer.py`: Ortak training loop. Inputs: model, train_loader, val_loader, config. Outputs: trained model + history (loss/metric per epoch). Seed setter + early stopping + AdamW + **NaN/Inf guard** (loss NaN ise raise) + **checkpoint** (her epoch en iyi val loss model state'i kaydet).
+- [ ] Testleri çalıştır → `test-logs/faz-3.txt`.
+- [ ] **AGENTS.md'yi güncelle.**
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+
+### FAZ 3 — Ne Yaptık (sade anlatım)
+
+Bu fazda projenin **derin öğrenme modellerini** yazdık — yani veriden örüntü öğrenip
+"bu an normal mi, anormal mi?" diyen "kara kutu" beyinler. Birkaç terim:
+
+- **Model:** Veriye bakıp tahmin yapan bir matematiksel yapı. Üç tane yaptık:
+  - **LSTM** ve **GRU:** Zaman serisini (sırayı) hatırlayan, "geçmiş ne oldu?"yu
+    takip eden ağ türleri. Birbirinin benzeri; biri yedek/karşılaştırma için.
+  - **1D-CNN:** Sinyalde kısa "şekilleri/desenleri" yakalayan ağ türü (resimdeki
+    kenar bulucu gibi ama tek boyutlu sinyalde).
+- **Pencere (window):** Modele tüm seriyi değil, ardışık birkaç adımlık küçük dilimler
+  veriyoruz. FAZ 1'deki kuralı koruduk: bir pencere iki farklı dosyayı birleştiremez.
+- **Eğitim döngüsü (trainer):** Modeli verilerle defalarca gezip yavaşça "öğreten"
+  ortak motor. İçine birkaç güvenlik/kalite önlemi koyduk:
+  - **Seed:** Aynı tohumla iki kez eğitince **bire bir aynı** sonuç çıkıyor
+    (tekrarlanabilirlik — bilimsel rapor için şart). Bunu testle kanıtladık.
+  - **Early stopping (erken durdurma):** Model artık gelişmiyorsa (5 tur boyunca
+    doğrulama hatası düşmüyorsa) boşuna eğitmeyi bırakıyor.
+  - **NaN guard:** Eğitimde sayılar bozulup "tanımsız" (NaN) olursa, sessizce yanlış
+    öğrenmek yerine **anında durup hata veriyor**.
+  - **Checkpoint:** En iyi performans veren anın model halini saklayıp sonunda ona
+    geri dönüyor; ayrıca modeli diske kaydedip geri yükleyebiliyoruz (aynı tahminle).
+- **Arayüz (BaseModel):** Tüm modeller (ve otomata) aynı komutları (`fit`, `predict`…)
+  paylaşıyor; böylece ileride hepsini tek tip çağırabileceğiz (kod tekrarı olmadan).
+
+Önce 10 testi yazıp commit ettik (TDD), sonra kodu yazıp yeşile çevirdik. Bu fazda
+**hata çıkmadı**; sadece bir kütüphane uyarısını (`torch.load`) güvenli ayarla giderdik.
+**Toplam 77 test geçti, 1'i (GPU testi) atlandı.** İki commit: testler + kod.
+
+📌 Commit: `bdb1a6e` · v7 — `5c05f83` · v8
