@@ -140,3 +140,39 @@ plandaki "etiketsiz" yola (autoencoder) hiç gerek kalmadı.
 Sonuç: **42 test geçti, 1 tanesi (GPU testi) atlandı.** İki commit: testler + kod.
 
 📌 Commit: `7b877ca` · v3 — `d617a8d` · v4
+
+---
+
+## FAZ 2 — Başlangıç Yedeği
+
+**Sorumlu: Kerem**
+
+### A — Testler (önce commit'le)
+- [ ] `test_paa_sax.py`: PAA → bilinen sinyalde beklenen segment ortalamaları.
+- [ ] `test_paa_sax.py`: SAX `strategy=normal` → alphabet_size=3 ile sonuç sadece `{a,b,c}` içinden, gauss quantile bölgeleri.
+- [ ] `test_paa_sax.py`: SAX breakpoint'leri **train verisinden** öğreniliyor, test verisi görmüyor (leakage testi).
+- [ ] `test_paa_sax.py`: Sliding window → window=4, stride=1 ile N-3 pattern üretiliyor; `source_file` sınırı korunuyor.
+- [ ] `test_paa_sax.py`: Numerosity reduction kapalı (config kontrol).
+- [ ] `test_transition_matrix.py`: Bilinen pattern dizisinde transition probability manuel hesapla, eşleştir.
+- [ ] `test_transition_matrix.py`: Laplace smoothing → sıfır olasılık yok (`α=1.0` ile minimum prob var).
+- [ ] `test_transition_matrix.py`: Row sums = 1.0 (her state'ten çıkış olasılıkları toplamı, tolerans 1e-9).
+- [ ] `test_transition_matrix.py`: Sparse dict storage → bellek `O(observed_transitions)`, dense matrix değil.
+- [ ] `test_transition_matrix.py`: Log-space hesap → `log_prob` numerik olarak `log(prob)` ile eşit (1e-9 tolerans).
+- [ ] `test_unseen_handler.py`: **PDF'de zorunlu.** "adc" pattern'ı, sözlükte {abc, abd, xyz} varken → "abc" döner (distance=1).
+- [ ] `test_unseen_handler.py`: Aynı distance'ta iki aday → deterministik tie-breaking (alfabetik ilk). Sorted list olarak tutulan sözlük garanti.
+- [ ] `test_unseen_handler.py`: Aynı input, farklı Python session → aynı output (set iteration determinism).
+- [ ] `test_unseen_handler.py`: Boş sözlük → anlamlı exception.
+- [ ] `test_classifier.py`: Sequence path probability → log-space çarpım, underflow yok (1000-step sequence test).
+- [ ] `test_classifier.py`: Anomaly threshold → train path prob dağılımının 5. percentile'ı, config override edilebilir.
+- [ ] **Testleri commit'le.**
+
+### B — Uygulama
+- [ ] `src/automata/paa.py`: pyts.approximation.PiecewiseAggregateApproximation wrapper.
+- [ ] `src/automata/sax.py`: pyts.approximation.SymbolicAggregateApproximation wrapper (`strategy=normal`). Sözlüğü (train'de görülen unique pattern set'i) sorted list olarak sakla. Breakpoint'ler train-fit.
+- [ ] `src/automata/pattern_extractor.py`: SAX string'inden window'lu pattern stream; `source_file` boundary saygılı (pencere dosya sınırını aşamaz). Numerosity reduction config'ten (default False).
+- [ ] `src/automata/transition_matrix.py`: `fit(pattern_stream)` → **sparse dict** `{from_state: {to_state: count}}` + Laplace α config'ten. `transition_prob(from, to)` lazy probability döndürür (smoothing dahil). `log_transition_prob(from, to)` log-space.
+- [ ] `src/automata/unseen_handler.py`: `map_to_nearest(unknown_pattern, sorted_known_list)` — Levenshtein, deterministik tie-break.
+- [ ] `src/automata/classifier.py`: `predict(sequence)` window-level kararlar → sample-level broadcast. Path probability log-space. Threshold train percentile'ından gelir.
+- [ ] Testleri çalıştır → `test-logs/faz-2.txt`.
+- [ ] **AGENTS.md'yi güncelle.**
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
