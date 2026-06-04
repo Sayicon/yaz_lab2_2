@@ -384,3 +384,30 @@ BATADAL verisiyle uçtan uca bir deneme (sanity) de koşturduk — çalışıyor
 Bu fazda **hata çıkmadı**. **Toplam 108 test geçti, 1'i (GPU) atlandı.** İki commit: testler + kod.
 
 📌 Commit: `9b56f7e` · v11 — `b8a397a` · v12
+
+---
+
+## FAZ 6 — Başlangıç Yedeği
+
+**Sorumlu: Efe (run) + Kerem (analiz)**
+
+### A — Testler (önce commit'le)
+- [ ] `test_full_pipeline.py`: SKAB + LSTM + 1 fold + 1 seed → tam pipeline error-free çalışıyor.
+- [ ] `test_full_pipeline.py`: BATADAL + Automata + 1 seed → aynı.
+- [ ] **Testleri commit'le.**
+
+### B — Uygulama
+- [ ] **Aşama 1 baseline matrix** (window=4, alphabet=3):
+  - 2 veri seti × {LSTM, 1D-CNN, GRU?, Automata} × {original, noise_σ0.10, unseen_natural, unseen_synthetic} × 5 seed.
+  - Default rapor: noise σ_ratio=0.10. Ek olarak {0.05, 0.20} ile mini noise sensitivity curve (1 model, 1 veri seti) → README için ek görsel.
+- [ ] Lokal: küçük matrix sanity (1 seed × her şey).
+- [ ] Colab T4: full run, `outputs/<timestamp>/`'lar Drive'a senkronize edilir, sonra commit'lenir. **Resume mantığı aktif** (Faz 5'te yazıldı).
+- [ ] `results/tables/baseline_f1.csv`, `results/tables/baseline_full_metrics.csv` oluştur.
+- [ ] Confusion matrix'ler (her model × veri seti × senaryo) `results/figures/`'a.
+- [ ] PR eğrileri (anomali detection için PR ROC'tan daha bilgilendirici — sınıf dengesizliği var). ROC da ek olarak.
+- [ ] Wilcoxon: model çiftleri arası F1 karşılaştırması (SKAB için fold F1'leri, BATADAL için seed F1'leri).
+- [ ] McNemar: model çiftleri arası prediction-level karşılaştırma (BATADAL test set'inde — temiz tek split olduğu için).
+- [ ] Doğal unseen rate raporu: test setinde sözlük dışı pattern oranı (veri seti × parametre kombinasyonu).
+- [ ] Testleri çalıştır → `test-logs/faz-6.txt`.
+- [ ] **AGENTS.md'yi güncelle.**
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
