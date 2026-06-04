@@ -299,3 +299,21 @@ Bu fazda projenin **derin öğrenme modellerini** yazdık — yani veriden örü
 - [ ] Testleri çalıştır → `test-logs/faz-4.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
 - [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+
+### FAZ 4 — Ne Yaptık (sade anlatım)
+
+Bu fazda otomata modelinin "neden bu kararı verdi?" sorusunu yanıtlayan **açıklanabilirlik** katmanını yazdık. Makine öğrenmesi modellerinin çoğu kararını açıklayamaz ("kara kutu"); otomatamız her kararı adım adım kayıt altına alır — bu tam da projenin temel amacı.
+
+Terimler:
+
+- **Karar izi (decision trace):** Modelin her zaman adımında ne gördüğünü, hangi deseni (pattern) bulduğunu, bu desene daha önce rastlayıp rastlamadığını ve geçiş olasılığının ne kadar düşük olduğunu kaydeden bir liste. Her kayıt PDF'de belirlenen zorunlu alanları içeriyor: hangi adım, hangi desen, "tanınan mı yoksa tanınmayan mı" durumu, geçiş olasılığı ve "normal mi / anormal mi" kararı.
+- **Seen / Unseen (tanınan / tanınmayan):** Eğitimde görülen desenler "seen", hiç görülmemiş olanlar "unseen". Unseen desen çıkarsa en yakın tanınan desene eşleniyor (Levenshtein).
+- **Confidence scorer (güven skoru):** Her karar için "bu karar ne kadar güvenilir?" diye bir not veriyor. Eğitimde görülen olasılık dağılımıyla karşılaştırıp yüzdelik sırayı hesaplıyor. Düşük olasılık → "Low" güven (şüpheli), yüksek → "High" (sıradan).
+- **Görselleştirici:** İki görsel: (1) State diyagramı — hangi desenlerden hangi desenlere geçildiğini gösteren ok haritası; (2) Heatmap — geçiş olasılıklarını renkli tablo olarak sunar. Üçüncüsü opsiyonel: zamana göre karar değişimini gösteren grafik.
+- **Örnek JSON'lar:** `results/decisions_samples/`'a 5 örnek karar kaydı yazıldı: 2 tanesi tanınan-normal, 2 tanesi tanınan-anomali, 1 tanesi tanınmayan desen.
+
+Yazım sırasında küçük bir ders alındı: "tüm kayıtların log-olasılıkları toplamı path probability'ye eşit olmalı" diye bir test yazmıştım — ama sample-level yayma (broadcast) nedeniyle bu mantık çalışmıyor (aynı pencere birden fazla sample'a atanıyor). Testi düzelterek "ardışık farklı pencereler arasındaki geçiş doğru mu?" şeklinde daha sağlam bir versiyona çevirdim.
+
+Sonuç: **15 yeni test, toplam 92 passed / 1 skipped.** İki commit: testler + uygulama.
+
+📌 Commit: `c5f880d` · v9 — `a19c609` · v10

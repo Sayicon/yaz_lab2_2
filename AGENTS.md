@@ -199,30 +199,14 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 4 — Açıklanabilirlik Modülü
-**Sorumlu: Kerem**
+### FAZ 4 — Açıklanabilirlik Modülü ✅
+**Sorumlu: Kerem** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-#### A — Testler (önce commit'le)
-- [x] `test_explainability.py`: `DecisionTrace` çıktısı JSON şemasına uyuyor (time_step, state, pattern, status, mapped_to, probability, log_probability, decision alanları zorunlu; PDF formatı + log_prob bonus).
-- [x] `test_explainability.py`: Bilinen pattern → `status=seen`, `mapped_to` field'ı null.
-- [x] `test_explainability.py`: Bilinmeyen pattern → `status=unseen`, `mapped_to` doğru.
-- [x] `test_explainability.py`: Path probability = transition'ların çarpımı (manuel hesaba eşit, log-space üzerinden hesap doğrulandı).
-- [x] `test_explainability.py`: Window-level karar → sample-level broadcast (DL ile aynı uzunlukta çıktı).
-- [x] `test_confidence.py`: Confidence skoru tanımı (path prob veya path prob percentile rank) config'te.
-- [x] `test_confidence.py`: Düşük olasılık → "Low", yüksek → "High" (eşik config'te).
-- [x] **Testleri commit'le.**
+**Yapıldı:** `src/explainability/` modülleri kuruldu. `decision_trace.py` (`trace()` → her sample için PDF zorunlu JSON kaydı: time_step/state/pattern/status/mapped_to/probability/log_probability/decision; seen/unseen ayrımı, window→sample broadcast, grup sınırına saygılı), `confidence.py` (`ConfidenceScorer` — percentile_rank + Low/Medium/High etiketi, eşikler config'ten), `visualizer.py` (transition heatmap, state diagram top-N, trace timeline), `sample_generator.py` (5 örnek JSON: 2 seen-normal, 2 seen-anomaly, 1 unseen → `results/decisions_samples/`). Test: **15 yeni test, toplam 92 passed / 1 skipped** (CUDA), log `test-logs/faz-4.txt`.
 
-#### B — Uygulama
-- [x] `src/explainability/decision_trace.py`: `trace(sequence, automata) → List[Dict]` her time step için PDF'deki JSON formatında (+ log_prob ek alanı).
-- [x] `src/explainability/confidence.py`: Confidence score + Low/Medium/High etiketi. Hem raw path prob, hem train dağılımındaki percentile rank.
-- [x] `src/explainability/visualizer.py`:
-  - State diagram (networkx → graphviz, top-N en yoğun state — full diagram okunamaz olabilir, top 20-30 state alınır).
-  - Transition probability heatmap (matplotlib, top-N × top-N).
-  - Karar trace'inin görsel timeline'ı (opsiyonel).
-- [x] Örnek karar çıktısı `results/decisions_samples/` altına JSON olarak kaydet (en az 5 örnek: 2 seen normal, 2 seen anomaly, 1 unseen).
-- [x] Testleri çalıştır → `test-logs/faz-4.txt`.
-- [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+**Not:** Test yazımında `test_cumulative_path_prob` semantik hatası yakalandı — sample-level broadcast ile window-level log-prob toplamı farklı şeyler; doğru versiyon (`test_log_probability_per_record_matches_transition_matrix`) ardışık farklı window'larda geçişi doğrular.
+
+📌 Commit: `c5f880d` · v9 (testler) — `a19c609` · v10 (uygulama)
 
 ---
 
