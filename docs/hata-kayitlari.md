@@ -95,3 +95,17 @@
 - **Durum:** ✅ Çözüldü
 - **Commit:** — (lokal ortam, kod değişikliği yok)
 - **Rapor notu:** Opsiyonel pandas bağımlılıkları (parquet→pyarrow) ortam kurulumunda eksik kalabiliyor; `pip install -r requirements.txt`/conda env tam kurulmalı.
+
+## HATA-005 — DL eğitimi Colab T4'te bile CPU'da koşacaktı (device geçirilmiyordu)
+- **Tarih:** 2026-06-04
+- **Faz:** FAZ 6 (full run hazırlığı)
+- **Kategori:** Pipeline
+- **Önem:** Yüksek (fark edilmese 120 run'lık matris GPU yerine CPU'da koşup ~saatlerce sürerdi)
+- **Belirti:** `config/device.yaml` `device: auto` ve `dl_trainer.train(device=...)` GPU destekliyor; ama `run_single._run_dl`, `model.fit(...)`'i **device geçirmeden** çağırıyordu → `BaseModel.fit` default'u `"cpu"` → Colab T4'te bile CUDA kullanılmıyordu.
+- **Kök neden:** FAZ 5 glue layer'ında device cfg'den okunup `fit`'e bağlanmamıştı (test'ler CPU'da koştuğu için fark edilmemişti).
+- **Nasıl yakalandı:** FAZ 6 tetikleyici notebook'u hazırlarken "GPU gerçekten kullanılacak mı?" diye `_run_dl` çağrı zinciri okundu.
+- **Çözüm:** `src/experiments/run_single.py` → `device = cfg.get("device", "auto")`; `_run_dl(..., device=device)`; `model.fit(..., device=device)`. CPU'da `"auto"`→cpu olduğundan lokal/test davranışı **değişmez**.
+- **Doğrulama:** Tam paket **124 passed, 1 skipped** (davranış aynı). Colab T4'te `torch.cuda.is_available()` ile GPU'ya geçecek.
+- **Durum:** ✅ Çözüldü
+- **Commit:** — (FAZ 6 analiz/notebook commit'iyle birlikte)
+- **Rapor notu:** "Cihaz-agnostik" yazılmış bir eğitim döngüsü bile, glue layer device'ı bağlamazsa sessizce CPU'ya düşebilir; reproducibility kadar **device akışı** da uçtan uca test edilmeli.

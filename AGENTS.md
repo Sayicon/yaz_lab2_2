@@ -222,7 +222,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 ### FAZ 6 — Tam Deney Matrisi (Aşama 1: Baseline) — Analiz + tooling ✅ / Full run ⏳
 **Sorumlu: Kerem**
 
-> **Durum:** Analiz katmanı + lokal sanity bitti (kod + testler + gerçek veriyle uçtan uca doğrulama). **Tam 5-seed × tüm model matrisi (Colab T4 full run)** kaldı — `run_single` resume mantığıyla koşulacak; canonical `results/tables/baseline_*.csv` + figürler o koşudan commit'lenecek.
+> **Durum:** Analiz katmanı + lokal sanity + **tetikleyici notebook** hazır. **Tam 5-seed × tüm model matrisi (Colab T4 full run)** kaldı — `notebooks/run_experiments.ipynb` Colab/VS Code'da tek tıkla koşturur (resume'lu); canonical `results/tables/baseline_*.csv` + figürler o koşudan commit'lenecek. GPU wiring düzeltildi (`run_single` → `device:auto`, bkz. HATA-005).
 
 #### A — Testler ✅
 - [x] `test_full_pipeline.py`: SKAB + LSTM + 1 fold + 1 seed → tam pipeline error-free (sentetik enjeksiyon, GroupKFold yolu).
@@ -233,7 +233,8 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 #### B — Uygulama
 - [ ] **Aşama 1 baseline matrix (full, 5 seed)** — Colab T4. 2 veri seti × {LSTM, 1D-CNN, GRU, Automata} × {original, noise_σ0.10, unseen} × 5 seed. Mini noise sensitivity {0.05,0.20}.
 - [x] Lokal: küçük matrix sanity (1 seed × tüm modeller, gerçek SKAB/BATADAL) → `scripts/run_baseline_sanity.py`. Pipeline + analiz uçtan uca doğrulandı.
-- [ ] Colab T4: full run, Drive senkron + commit. **Resume aktif** (Faz 5).
+- [x] Tetikleyici notebook `notebooks/run_experiments.ipynb` — Colab/VS Code; 120 run resume'lu + analiz + figür + commit hücreleri. GPU için `run_single` `device:auto`'yu `model.fit`'e geçiriyor (HATA-005).
+- [ ] Colab T4: full run, Drive senkron + commit (notebook'tan). **Resume aktif** (Faz 5). — *kalan tek manuel adım*.
 - [x] `results/tables/baseline_f1.csv` + `baseline_full_metrics.csv` üretici (`baseline.build_baseline_tables` / `write_baseline_outputs`) — mean ± std, lokal doğrulandı (canonical tablo full run'dan).
 - [x] Confusion matrix + PR + ROC görselleri (`src/evaluation/plots.py`) — anomali=pozitif, PR sınıf dengesizliğinde öncelikli; lokal üretildi.
 - [x] Wilcoxon sürücüsü (`baseline.model_pair_wilcoxon`) — model çiftleri, F1, seed/fold boyunca.

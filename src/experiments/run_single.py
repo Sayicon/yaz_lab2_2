@@ -98,7 +98,7 @@ def _run_automata(Xn, y, src, train_idx, test_idx, model_cfg, exp_cfg, scenario)
     return metrics, y_true, y_pred, test_idx, test_src, decisions
 
 
-def _run_dl(Xn, y, src, train_idx, valid_idx, test_idx, model_cfg, seed):
+def _run_dl(Xn, y, src, train_idx, valid_idx, test_idx, model_cfg, seed, device="auto"):
     from src.models.cnn1d import CNN1DClassifier
     from src.models.dl_trainer import arrays_to_loader, set_seed
     from src.models.gru import GRUClassifier
@@ -125,7 +125,7 @@ def _run_dl(Xn, y, src, train_idx, valid_idx, test_idx, model_cfg, seed):
     model = ctor.from_config(model_cfg, n_features=n_features, n_classes=2, seed=seed)
     train_loader = arrays_to_loader(Xtr, ytr, batch_size=batch_size, shuffle=True, seed=seed)
     val_loader = arrays_to_loader(Xva, yva, batch_size=batch_size) if has_valid else None
-    model.fit(train_loader, val_loader, seed=seed)
+    model.fit(train_loader, val_loader, seed=seed, device=device)  # 'auto' → GPU varsa cuda
 
     window_pred = model.predict(Xte)
     # window kararını kapsadığı sample'lara yay (en güncel pencere üzerine yazar)
@@ -152,6 +152,7 @@ def run_single(cfg, output_dir=None, dataset: Optional[LoadedDataset] = None) ->
     exp_cfg = cfg.get("experiment", {})
     scenario = exp_cfg.get("scenario", "original")
     data_name = cfg.get("data", {}).get("name", "batadal")
+    device = cfg.get("device", "auto")  # config/device.yaml: auto → CUDA varsa GPU
 
     if dataset is None:
         dataset = _load_dataset(cfg)
@@ -180,7 +181,7 @@ def run_single(cfg, output_dir=None, dataset: Optional[LoadedDataset] = None) ->
             Xn, y, src, train_idx, test_idx, model_cfg, exp_cfg, scenario)
     else:
         metrics, y_true, y_pred, idx_used, src_used = _run_dl(
-            Xn, y, src, train_idx, valid_idx, test_idx, model_cfg, seed)
+            Xn, y, src, train_idx, valid_idx, test_idx, model_cfg, seed, device=device)
         decisions = []
 
     preds = predictions_frame(src_used, idx_used, y_true, y_pred)
