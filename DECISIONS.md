@@ -84,12 +84,18 @@ normal); `attack_value` config'ten okunur (`config/data/batadal.yaml`).
 Gerekçe: BATADAL %5 anomali → ağırlıksız CrossEntropy "hep normal" diyerek çökebilir;
 ağırlıklandırma dengesizliği metodolojik olarak ele aldığımızı belgeler.
 
-**Bulgu (raporda kullanılacak):** Class weighting tek başına BATADAL'da F1'i kurtarmadı.
-Diagnostik (bkz. HATA-006) gösterdi ki sorun dengesizlik değil **genelleme**: BATADAL
-zaman-sıralı test penceresindeki saldırılar train'dekilerden farklı; supervised DL gördüğü
-imzaları ezberleyip yeni saldırılara genelleyemiyor (test `P(anomali)` ort. ~0.03, eşik
-taramasında bile F1≈0.04). Otomata normal-davranış geçiş olasılığını modelleyip düşük
-olasılıklı sapmaları işaretlediği için yeni saldırılara daha iyi genelliyor (F1≈0.14).
+**Bulgu (raporda kullanılacak, model-agnostik kanıtla):** Class weighting tek başına
+BATADAL'da F1'i kurtarmadı. `scripts/investigate_batadal.py` (RandomForest ayrılabilirlik):
+- **train→test F1=0.000** (DL değil, RandomForest de) → bug değil.
+- **test-içi 5-fold CV F1=0.825** → sinyal var, veri random değil.
+- train-saldırı vs test-saldırı özellik **cosine ≈ 0 (dik)** → farklı saldırı tipleri.
+Yani sorun dengesizlik değil **genelleme**: BATADAL zaman-sıralı test penceresindeki
+saldırılar train'dekilerden farklı tip; supervised DL gördüğü imzaları ezberleyip
+yeni saldırılara genelleyemiyor. Otomata normal-davranış geçiş olasılığını modelleyip
+düşük olasılıklı sapmaları işaretlediği için yeni saldırılara genelliyor (F1≈0.14).
+Yan-sonuç: BATADAL aslında **semi-supervised novelty detection** problemi; DL'in adil
+rakibi argmax-supervised değil **autoencoder (reconstruction-error)** olurdu (Risk #8
+fallback'i; train'de saldırı *var* ama *transfer olmuyor* → karar nüanslanır).
 
 → Raporda: "Dengesizliği `class_weight=balanced` ile ele aldık; buna rağmen DL, BATADAL'ın
 non-stationary temporal split'inde genelleyemedi (F1≈0). Bu, normal-modelleyen yorumlanabilir
