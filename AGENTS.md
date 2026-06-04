@@ -210,32 +210,12 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 5 — Deney Pipeline'ı & Hydra Entegrasyonu
-**Sorumlu: Efe (ortak — bu glue layer)**
+### FAZ 5 — Deney Pipeline'ı & Hydra Entegrasyonu ✅
+**Sorumlu: Efe** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-#### A — Testler (önce commit'le)
-- [ ] `test_experiments.py`: `run_single` çağrısı → metrics dict, decisions list, config saved.
-- [ ] `test_experiments.py`: Aynı config + aynı seed → aynı sonuç (reproducibility).
-- [ ] `test_experiments.py`: Hydra multirun (2 seed × 1 model) → 2 output klasörü.
-- [ ] `test_experiments.py`: **Resume mantığı** — aynı config için `metrics.json` varsa run skip ediliyor (Colab timeout fallback).
-- [ ] `test_experiments.py`: Prediction'lar `(source_file, row_index)` ile indekslenmiş, McNemar için sample alignment garantili.
-- [ ] `test_metrics.py`: Accuracy/Precision/Recall/F1 → scikit-learn referans değerleriyle eşleşiyor, `zero_division=0`.
-- [ ] `test_statistical_tests.py`: Wilcoxon → bilinen iki dağılımda doğru p-value.
-- [ ] `test_statistical_tests.py`: McNemar → bilinen 2x2 contingency table'da doğru çıktı.
-- [ ] `test_unseen_synthesizer.py`: Sentetik unseen pattern üretimi (test pattern'larının %X karakteri permüte edilir) deterministik (seed ile).
-- [ ] **Testleri commit'le.**
+**Yapıldı:** Glue layer + değerlendirme. `experiments/run_single.py` (`run_single(cfg, output_dir, dataset)` → load→split→preprocess→scenario→train→evaluate→explain→save; **resume**: `metrics.json` varsa yeniden hesaplamadan döner; Hydra `@main` wrapper), `experiments/run_matrix.py` (`run_matrix` model×seed×senaryo, kombinasyon başına klasör). `evaluation/metrics.py` (accuracy/precision/recall/f1, `zero_division=0`, anomali=pozitif), `evaluation/statistical_tests.py` (Wilcoxon paired + McNemar exact/chi²), `evaluation/reporters.py` (mean±std CSV, Markdown, predictions **parquet** `(source_file,row_index)` indeksli). `data/unseen_synthesizer.py` (`synthesize_unseen` seed'le deterministik). Açıklanabilirlik (decision trace) yalnız otomata; metrikler her iki tür. Test: **108 passed, 1 skipped**, log `test-logs/faz-5.txt`. Sanity: gerçek BATADAL + automata uçtan uca + resume doğrulandı.
 
-#### B — Uygulama
-- [ ] `src/experiments/run_single.py`: Hydra @main entry. Akış: load → split → preprocess → train → evaluate → explain → save. Eğer `metrics.json` zaten varsa **skip** (resume).
-- [ ] `src/experiments/run_matrix.py`: Hydra multirun script — `python run_matrix.py -m model=lstm,cnn1d,automata seed=42,123,2026,7,999 scenario=original,noise,unseen`.
-- [ ] `src/data/unseen_synthesizer.py`: `synthesize_unseen(pattern_stream, corruption_rate, seed)` → sentetik unseen pattern stream (Risk #5'in Yorum B).
-- [ ] `src/evaluation/metrics.py`: Tüm metric'ler tek interface, `zero_division=0`, NaN'i 0'a çek + log uyarısı.
-- [ ] `src/evaluation/statistical_tests.py`: Wilcoxon (paired, model-vs-model F1 across seeds) + McNemar (prediction-level disagreement, sadece BATADAL test set'inde).
-- [ ] `src/evaluation/reporters.py`: Sonuçları `results/tables/` altına CSV (mean ± std). README için Markdown tablo üretici. Predictions `parquet` formatında (source_file, row_index indeksli).
-- [ ] Sanity run: 1 seed × 1 model × 1 senaryo → end-to-end çalışıyor mu?
-- [ ] Testleri çalıştır → `test-logs/faz-5.txt`.
-- [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+📌 Commit: `9b56f7e` · v11 (testler) — `b8a397a` · v12 (runner + evaluation + synthesizer)
 
 ---
 
