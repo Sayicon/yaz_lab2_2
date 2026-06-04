@@ -219,29 +219,29 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 6 — Tam Deney Matrisi (Aşama 1: Baseline)
+### FAZ 6 — Tam Deney Matrisi (Aşama 1: Baseline) — Analiz katmanı ✅ / Full run ⏳
 **Sorumlu: Efe (run) + Kerem (analiz)**
 
-#### A — Testler (önce commit'le)
-- [ ] `test_full_pipeline.py`: SKAB + LSTM + 1 fold + 1 seed → tam pipeline error-free çalışıyor.
-- [ ] `test_full_pipeline.py`: BATADAL + Automata + 1 seed → aynı.
-- [ ] **Testleri commit'le.**
+> **Durum:** Kerem'in **analiz katmanı + lokal sanity** kısmı bitti (kod + testler + gerçek veriyle uçtan uca doğrulama). **Tam 5-seed × tüm model matrisi (Colab T4 full run)** Efe'de — `run_single` resume mantığıyla koşulacak; canonical `results/tables/baseline_*.csv` + figürler o koşudan commit'lenecek. Aşağıda Kerem-analiz maddeleri işaretli, Efe-run maddeleri açık bırakıldı.
+
+#### A — Testler ✅
+- [x] `test_full_pipeline.py`: SKAB + LSTM + 1 fold + 1 seed → tam pipeline error-free (sentetik enjeksiyon, GroupKFold yolu).
+- [x] `test_full_pipeline.py`: BATADAL + Automata + 1 seed → temporal split + explain; 3 senaryo (original/noise/unseen) error-free.
+- [x] `test_baseline_analysis.py`: confusion/PR/ROC + tablo agregasyonu + Wilcoxon/McNemar sürücüleri.
+- [x] **Testleri commit'le.**
 
 #### B — Uygulama
-- [ ] **Aşama 1 baseline matrix** (window=4, alphabet=3):
-  - 2 veri seti × {LSTM, 1D-CNN, GRU?, Automata} × {original, noise_σ0.10, unseen_natural, unseen_synthetic} × 5 seed.
-  - Default rapor: noise σ_ratio=0.10. Ek olarak {0.05, 0.20} ile mini noise sensitivity curve (1 model, 1 veri seti) → README için ek görsel.
-- [ ] Lokal: küçük matrix sanity (1 seed × her şey).
-- [ ] Colab T4: full run, `outputs/<timestamp>/`'lar Drive'a senkronize edilir, sonra commit'lenir. **Resume mantığı aktif** (Faz 5'te yazıldı).
-- [ ] `results/tables/baseline_f1.csv`, `results/tables/baseline_full_metrics.csv` oluştur.
-- [ ] Confusion matrix'ler (her model × veri seti × senaryo) `results/figures/`'a.
-- [ ] PR eğrileri (anomali detection için PR ROC'tan daha bilgilendirici — sınıf dengesizliği var). ROC da ek olarak.
-- [ ] Wilcoxon: model çiftleri arası F1 karşılaştırması (SKAB için fold F1'leri, BATADAL için seed F1'leri).
-- [ ] McNemar: model çiftleri arası prediction-level karşılaştırma (BATADAL test set'inde — temiz tek split olduğu için).
-- [ ] Doğal unseen rate raporu: test setinde sözlük dışı pattern oranı (veri seti × parametre kombinasyonu).
-- [ ] Testleri çalıştır → `test-logs/faz-6.txt`.
-- [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+- [ ] **Aşama 1 baseline matrix (full, 5 seed)** — *Efe (Colab T4)*. 2 veri seti × {LSTM, 1D-CNN, GRU, Automata} × {original, noise_σ0.10, unseen} × 5 seed. Mini noise sensitivity {0.05,0.20}.
+- [x] Lokal: küçük matrix sanity (1 seed × tüm modeller, gerçek SKAB/BATADAL) → `scripts/run_baseline_sanity.py`. Pipeline + analiz uçtan uca doğrulandı.
+- [ ] Colab T4: full run, Drive senkron + commit. **Resume aktif** (Faz 5). — *Efe*.
+- [x] `results/tables/baseline_f1.csv` + `baseline_full_metrics.csv` üretici (`baseline.build_baseline_tables` / `write_baseline_outputs`) — mean ± std, lokal doğrulandı (canonical tablo full run'dan).
+- [x] Confusion matrix + PR + ROC görselleri (`src/evaluation/plots.py`) — anomali=pozitif, PR sınıf dengesizliğinde öncelikli; lokal üretildi.
+- [x] Wilcoxon sürücüsü (`baseline.model_pair_wilcoxon`) — model çiftleri, F1, seed/fold boyunca.
+- [x] McNemar sürücüsü (`baseline.mcnemar_between_predictions`) — (source_file,row_index)-hizalı prediction'lar; lokal automata-vs-lstm doğrulandı.
+- [x] Doğal unseen rate raporu (`baseline.natural_unseen_rate_report`).
+- [x] Testleri çalıştır → `test-logs/faz-6.txt` (**124 passed, 1 skipped**).
+- [x] **AGENTS.md'yi güncelle** (bu blok).
+- [ ] **Faz sonu akışı** — full run sonrası Efe tarafından kapatılır.
 
 ---
 

@@ -411,3 +411,42 @@ Bu fazda **hata çıkmadı**. **Toplam 108 test geçti, 1'i (GPU) atlandı.** İ
 - [ ] Testleri çalıştır → `test-logs/faz-6.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
 - [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+
+### FAZ 6 — Ne Yaptık (sade anlatım — Kerem analiz kısmı)
+
+Bu faz iki kişilik: **Efe** bütün deneyleri (5 farklı tohum × tüm modeller × tüm
+senaryolar) güçlü bir bilgisayarda (Colab) koşturacak; **ben (Kerem)** bu deneylerin
+sonuçlarını **okuyup analiz eden** araçları ve her şeyin uçtan uca çalıştığını kanıtlayan
+testleri yazdım. Terimler:
+
+- **Tam pipeline testi:** "Veri gir → model eğit → sonucu ölç → kaydet" zincirinin
+  baştan sona hatasız döndüğünü kontrol eden testler. İki kritik yolu denedik: SKAB
+  (çok dosyalı, grup-bazlı bölme) + LSTM; BATADAL (zaman sıralı) + otomata. Üç senaryo
+  (normal / gürültülü / görülmemiş desen) da sınandı.
+- **Confusion matrix (karışıklık matrisi):** Modelin "normal"i normal, "anormal"i anormal
+  bilip bilmediğini 2×2 tabloda gösteren görsel. Doğru/yanlış tahminleri sayar.
+- **PR ve ROC eğrileri:** Modelin başarısını tek sayı yerine **eğri** olarak gösterir.
+  Anomali oranı düşük (dengesiz) olduğu için PR eğrisi ROC'tan daha bilgilendirici; ikisini
+  de çiziyoruz.
+- **Baseline tablo üretici:** Tüm deney sonuçlarını toplayıp "her model her senaryoda
+  ortalama ± sapma kaç F1 aldı?" tablosunu otomatik çıkaran kod. Tek tek değil, hepsini
+  düzenli bir CSV'ye döküyor.
+- **Wilcoxon / McNemar sürücüleri:** "A modeli B'den gerçekten mi iyi, yoksa şans mı?"
+  sorusunu yanıtlayan istatistik testlerini, deney sonuçlarına otomatik uygulayan sarmalayıcılar.
+- **Lokal sanity:** Gerçek SKAB ve BATADAL verisiyle, küçük (1 tohum, az tur) bir deneme
+  matrisi koşturup bütün analiz araçlarının gerçek veriyle çalıştığını gördüm
+  (`scripts/run_baseline_sanity.py`).
+
+Küçük bir gözlem: sanity koşusunda (yalnızca 4 tur eğitim) BATADAL'da derin öğrenme
+modelleri F1=0 verdi — çünkü veri çok dengesiz (%5 anomali) ve az turla model "hep normal"
+demeyi öğreniyor; dengeli olan SKAB'da aynı LSTM F1=0.82 aldı. Bu bir **hata değil**,
+az-eğitimin beklenen sonucu; gerçek (50 tur, 5 tohum) Colab koşusunda düzelecek.
+
+Bir de ortam engeli çıktı: parquet yazmak için gereken `pyarrow` paketi bu makinede
+kurulu değildi, 6 test fail oluyordu; `pip install pyarrow` ile çözüldü (bkz.
+`docs/hata-kayitlari.md` HATA-004).
+
+Sonuç: **16 yeni test, toplam 124 passed / 1 skipped.** İki commit: testler + analiz kodu.
+Tam 5-seed matris + canonical sonuç tabloları Efe'nin Colab koşusundan gelecek.
+
+📌 Commit: `3e7a757` · v13 (testler) — `85451e5` · v14 (analiz katmanı)
