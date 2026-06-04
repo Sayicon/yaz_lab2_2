@@ -448,6 +448,27 @@ kurulu değildi, 6 test fail oluyordu; `pip install pyarrow` ile çözüldü (bk
 `docs/hata-kayitlari.md` HATA-004).
 
 Sonuç: **16 yeni test, toplam 124 passed / 1 skipped.** İki commit: testler + analiz kodu.
-Tam 5-seed matris + canonical sonuç tabloları Colab koşusundan gelecek (bu fazın kalan adımı).
 
-📌 Commit: `3e7a757` · v13 (testler) — `85451e5` · v14 (analiz katmanı)
+**Full run yapıldı (Colab T4, 120 deney):** Sonuçlar tezimizi destekledi. SKAB'da (dengeli,
+durağan veri) derin öğrenme güçlü (F1 ~0.83), otomata düşük (~0.12). BATADAL'da ise tersine
+**otomata ~0.14, derin öğrenme ~0** ve istatistiksel olarak (McNemar p<1e-12) otomata anlamlı
+biçimde üstün.
+
+Bu "derin öğrenme bozuk" değil, çok öğretici bir **bulgu**: BATADAL'da eğitimdeki saldırılar
+ile testteki saldırılar **farklı tip** (araştırmayla kanıtladık — `scripts/investigate_batadal.py`:
+güçlü klasik model RandomForest de aynı şekilde sıfır veriyor, ama testin kendi içinde 0.82
+alıyor → sinyal var ama train'den test'e *transfer olmuyor*). Yani derin öğrenme "gördüğü
+saldırıyı" tanır; otomata ise "normalin nasıl olduğunu" öğrenip her sapmayı yakaladığı için
+**daha önce hiç görülmemiş saldırılara da** dayanıyor. Bir çocuğa: "biri sadece tanıdığı
+hırsızları yakalar, diğeri "evde her tuhaflığı" fark eder; yeni bir hırsız gelince ikincisi
+kazanır."
+
+Yol boyunca iki şey düzelttik: (1) `pyarrow` eksikti (HATA-004), kuruldu; (2) derin öğrenme
+Colab'da bile yanlışlıkla CPU'da koşuyordu (HATA-005), `device:auto` ile GPU'ya bağlandı;
+ayrıca dengesiz veri için sınıf ağırlıklandırma eklendi (yine de BATADAL'ı kurtarmadı — çünkü
+sorun dengesizlik değil, genelleme; HATA-006).
+
+Sonuç: **128 test** geçiyor; canonical tablolar + figürler repoda. İki ana commit (testler +
+analiz) + Colab full-run sonuç commit'i.
+
+📌 Commit: `3e7a757` · v13 (testler) — `85451e5` · v14 (analiz) — `0dd9ca5` · v15 (full run)

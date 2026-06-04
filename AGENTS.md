@@ -219,30 +219,16 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 6 — Tam Deney Matrisi (Aşama 1: Baseline) — Analiz + tooling ✅ / Full run ⏳
-**Sorumlu: Kerem**
+### FAZ 6 — Tam Deney Matrisi (Aşama 1: Baseline) ✅
+**Sorumlu: Kerem** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-> **Durum:** Analiz katmanı + lokal sanity + **tetikleyici notebook** hazır. **Tam 5-seed × tüm model matrisi (Colab T4 full run)** kaldı — `notebooks/run_experiments.ipynb` Colab/VS Code'da tek tıkla koşturur (resume'lu); canonical `results/tables/baseline_*.csv` + figürler o koşudan commit'lenecek. GPU wiring düzeltildi (`run_single` → `device:auto`, bkz. HATA-005).
+**Yapıldı:** Uçtan uca pipeline testleri (`test_full_pipeline.py`) + analiz katmanı (`src/evaluation/plots.py` confusion/PR/ROC; `src/experiments/baseline.py` tablo agregasyonu + Wilcoxon + McNemar + unseen rate). Tetikleyici `notebooks/run_experiments.ipynb` ile **Colab T4'te 120 run** (2 veri × 4 model × 3 senaryo × 5 seed) koşuldu; canonical `results/tables/baseline_*.csv` + `results/figures/*.png` commit'lendi. GPU wiring (`run_single` `device:auto`→`model.fit`, HATA-005) + DL `class_weight: balanced` (dengesiz veri) eklendi. Test: **128 passed** (Colab'da +CUDA), log `test-logs/faz-6.txt`.
 
-#### A — Testler ✅
-- [x] `test_full_pipeline.py`: SKAB + LSTM + 1 fold + 1 seed → tam pipeline error-free (sentetik enjeksiyon, GroupKFold yolu).
-- [x] `test_full_pipeline.py`: BATADAL + Automata + 1 seed → temporal split + explain; 3 senaryo (original/noise/unseen) error-free.
-- [x] `test_baseline_analysis.py`: confusion/PR/ROC + tablo agregasyonu + Wilcoxon/McNemar sürücüleri.
-- [x] **Testleri commit'le.**
+**Sonuçlar (F1 mean):** SKAB — DL güçlü (lstm 0.83, gru 0.84, cnn1d 0.82), automata 0.12. BATADAL — **automata 0.14, DL ≈ 0** (cnn1d 0.0, lstm 0.0, gru 0.01). McNemar (BATADAL): automata vs her DL **p<1e-12** → automata anlamlı üstün. Wilcoxon n=5 seed'de underpowered (min p=0.0625) → anlamlılık McNemar'dan. Doğal unseen rate: BATADAL %0.6, SKAB %0.
 
-#### B — Uygulama
-- [ ] **Aşama 1 baseline matrix (full, 5 seed)** — Colab T4. 2 veri seti × {LSTM, 1D-CNN, GRU, Automata} × {original, noise_σ0.10, unseen} × 5 seed. Mini noise sensitivity {0.05,0.20}.
-- [x] Lokal: küçük matrix sanity (1 seed × tüm modeller, gerçek SKAB/BATADAL) → `scripts/run_baseline_sanity.py`. Pipeline + analiz uçtan uca doğrulandı.
-- [x] Tetikleyici notebook `notebooks/run_experiments.ipynb` — Colab/VS Code; 120 run resume'lu + analiz + figür + commit hücreleri. GPU için `run_single` `device:auto`'yu `model.fit`'e geçiriyor (HATA-005).
-- [ ] Colab T4: full run, Drive senkron + commit (notebook'tan). **Resume aktif** (Faz 5). — *kalan tek manuel adım*.
-- [x] `results/tables/baseline_f1.csv` + `baseline_full_metrics.csv` üretici (`baseline.build_baseline_tables` / `write_baseline_outputs`) — mean ± std, lokal doğrulandı (canonical tablo full run'dan).
-- [x] Confusion matrix + PR + ROC görselleri (`src/evaluation/plots.py`) — anomali=pozitif, PR sınıf dengesizliğinde öncelikli; lokal üretildi.
-- [x] Wilcoxon sürücüsü (`baseline.model_pair_wilcoxon`) — model çiftleri, F1, seed/fold boyunca.
-- [x] McNemar sürücüsü (`baseline.mcnemar_between_predictions`) — (source_file,row_index)-hizalı prediction'lar; lokal automata-vs-lstm doğrulandı.
-- [x] Doğal unseen rate raporu (`baseline.natural_unseen_rate_report`).
-- [x] Testleri çalıştır → `test-logs/faz-6.txt` (**124 passed, 1 skipped**).
-- [x] **AGENTS.md'yi güncelle** (bu blok).
-- [ ] **Faz sonu akışı** — full run sonrası kapatılır.
+**Ana bulgu (DECISIONS.md / HATA-006, `scripts/investigate_batadal.py`):** BATADAL'da DL F1≈0 bug değil — RandomForest de train→test F1=0 verir ama test-içi CV F1=0.82 (sinyal var). Train/test saldırıları farklı tip (imza cosine≈0); supervised DL yeni saldırıya genelleyemez, otomata normal-modelleyip yakalar. Non-stationary/zero-day senaryosunda yorumlanabilir otomatanın dayanıklılık avantajı. (BATADAL'ın adil DL rakibi aslında autoencoder/semi-supervised olurdu — gelecek çalışma.)
+
+📌 Commit: `3e7a757` · v13 (testler) — `85451e5` · v14 (analiz) — `0dd9ca5` · v15 (Colab full run sonuçları)
 
 ---
 
