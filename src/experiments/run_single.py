@@ -100,7 +100,7 @@ def _run_automata(Xn, y, src, train_idx, test_idx, model_cfg, exp_cfg, scenario)
 
 def _run_dl(Xn, y, src, train_idx, valid_idx, test_idx, model_cfg, seed, device="auto"):
     from src.models.cnn1d import CNN1DClassifier
-    from src.models.dl_trainer import arrays_to_loader, set_seed
+    from src.models.dl_trainer import arrays_to_loader, balanced_class_weight, set_seed
     from src.models.gru import GRUClassifier
     from src.models.lstm import LSTMClassifier
 
@@ -125,7 +125,11 @@ def _run_dl(Xn, y, src, train_idx, valid_idx, test_idx, model_cfg, seed, device=
     model = ctor.from_config(model_cfg, n_features=n_features, n_classes=2, seed=seed)
     train_loader = arrays_to_loader(Xtr, ytr, batch_size=batch_size, shuffle=True, seed=seed)
     val_loader = arrays_to_loader(Xva, yva, batch_size=batch_size) if has_valid else None
-    model.fit(train_loader, val_loader, seed=seed, device=device)  # 'auto' → GPU varsa cuda
+    # dengesiz veride (BATADAL %5) çöküşü önlemek için config-driven sınıf ağırlığı
+    cw = None
+    if str(model_cfg.get("class_weight", "balanced")).lower() == "balanced":
+        cw = balanced_class_weight(ytr, n_classes=2)
+    model.fit(train_loader, val_loader, seed=seed, device=device, class_weight=cw)  # 'auto' → GPU varsa cuda
 
     window_pred = model.predict(Xte)
     # window kararını kapsadığı sample'lara yay (en güncel pencere üzerine yazar)

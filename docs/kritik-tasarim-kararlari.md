@@ -15,3 +15,4 @@ Bu kararlar PDF'de **açıkça yazmıyor** ama uygulama tutarlılığı için zo
 - **Noise injection normalize sonrası uygulanır.** Sigma her sensörün train std'sine oran olarak verilir (`sigma_ratios: [0.05, 0.10, 0.20]`, default 0.10 raporlanır).
 - **SAX numerosity reduction kapalı.** Stride=1 sliding window ile time alignment korunur.
 - **Levenshtein tie-breaking deterministik:** sözlük sorted list olarak tutulur, eşit mesafede alfabetik ilk eleman seçilir.
+- **DL sınıf ağırlıklandırma:** `class_weight: balanced` (config'ten, default açık) — dengesiz veride (BATADAL %5) majority-class collapse'a karşı. Not (FAZ 6 bulgusu, bkz. `DECISIONS.md` / HATA-006): ağırlıklandırma tek başına BATADAL'da F1'i kurtarmıyor; asıl sınır supervised DL'in temporal split'teki **genelleme** zaafı — otomata bu senaryoda daha dayanıklı.

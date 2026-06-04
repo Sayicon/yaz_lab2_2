@@ -14,3 +14,4 @@ batch_size: 64
 epochs: 50
 early_stopping_patience: 5
 optimizer: adamw
+class_weight: balanced    # dengesiz veri (BATADAL) icin sklearn 'balanced'; 'none' ile kapatilir

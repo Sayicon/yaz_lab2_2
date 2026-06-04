@@ -87,6 +87,7 @@ class TorchSequenceClassifier(nn.Module):
         patience: Optional[int] = None,
         device: str = "cpu",
         seed: Optional[int] = None,
+        class_weight=None,
     ) -> dict:
         """Ortak training loop'a (dl_trainer.train) delege eder, history döndürür."""
         return train(
@@ -100,6 +101,7 @@ class TorchSequenceClassifier(nn.Module):
             device=device,
             seed=self.seed if seed is None else seed,
             optimizer=self.optimizer,
+            class_weight=class_weight,
         )
 
     @torch.no_grad()

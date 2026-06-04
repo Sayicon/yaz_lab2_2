@@ -109,3 +109,18 @@
 - **Durum:** ✅ Çözüldü
 - **Commit:** — (FAZ 6 analiz/notebook commit'iyle birlikte)
 - **Rapor notu:** "Cihaz-agnostik" yazılmış bir eğitim döngüsü bile, glue layer device'ı bağlamazsa sessizce CPU'ya düşebilir; reproducibility kadar **device akışı** da uçtan uca test edilmeli.
+
+## HATA-006 — BATADAL'da DL modelleri F1=0 (dengesizlik DEĞİL, genelleme sorunu)
+- **Tarih:** 2026-06-04
+- **Faz:** FAZ 6 (full run analizi)
+- **Kategori:** Pipeline / Bulgu
+- **Önem:** Yüksek (rapor sonuçlarının yorumunu doğrudan etkiler)
+- **Belirti:** Colab full run'da BATADAL'ın **tüm** DL run'larında (lstm/cnn1d/gru × 3 senaryo × 5 seed) `f1=0.000`; SKAB'da aynı modeller 0.82–0.86. Otomata BATADAL'da ~0.136.
+- **İlk hipotez (yanlış çıktı):** Sınıf dengesizliği (%5 anomali) → majority-class collapse. Çözüm olarak config-driven `class_weight: balanced` (sklearn formülü) eklendi.
+- **Gerçek kök neden:** Ağırlıklandırma **F1'i kurtarmadı** (lokal doğrulama: BATADAL LSTM balanced ile yine f1=0.000). Diagnostik: `train_loss≈0.03` (model train saldırılarını **ezberliyor**) ama test'te `P(anomali)` ortalaması 0.035, eşik taraması (0.3–0.7) bile max **f1≈0.04**. Yani sorun dengesizlik değil; **BATADAL zaman-sıralı split'te test penceresindeki saldırılar train'dekilerden farklı** — supervised DL, gördüğü saldırı imzalarını ezberleyip **gelecekteki yeni saldırılara genelleyemiyor**.
+- **Nasıl yakalandı:** Full run'da F1=0 deseni → lokal tek-run tekrarı + `predict_proba` dağılımı + eşik taraması diagnostiği.
+- **Çözüm/Karar:** `class_weight: balanced` **tutuldu** (dengesizliği ele aldığımızı kanıtlar → "imbalance'ı handle etmediniz" eleştirisini kapatır). F1=0 bir kod hatası değil, **raporlanacak bir bulgu**: otomata normal-davranış olasılığını modelleyip sapmayı işaretlediği için yeni saldırılara genelliyor (F1≈0.14); DL belirli imzaları ezberlediği için temporal split'te çöküyor. Bu, projenin "yorumlanabilir + normal-modelleyen yaklaşım, non-stationary anomali tespitinde black-box supervised'a üstün" tezini destekler.
+- **Doğrulama:** Birim testler (`test_class_weight.py`) ağırlığın uygulandığını + ayrılabilir dengesiz veride çöküşü önlediğini gösterir. Tam paket **128 passed, 1 skipped**. BATADAL genelleme sınırı bilinçli bir bulgu olarak kalır.
+- **Durum:** ✅ Çözüldü (kök neden anlaşıldı, karar verildi)
+- **Commit:** — (class weighting commit'iyle)
+- **Rapor notu:** Negatif sonucu **sağlamlaştırmak** için önce alternatif açıklamayı (dengesizlik) eleyip kapatmak gerekir; "dengeledik ve DL yine genelleyemedi" ifadesi, çıplak "F1=0"dan çok daha savunulabilir bir bilimsel bulgudur.

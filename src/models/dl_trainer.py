@@ -37,6 +37,18 @@ def resolve_device(device: str = "auto") -> torch.device:
     return torch.device(device)
 
 
+def balanced_class_weight(y, n_classes: int = 2) -> np.ndarray:
+    """sklearn 'balanced' formülü: w_c = n / (n_classes × count_c).
+
+    Dengesiz veride (ör. BATADAL %5 anomali) azınlık sınıfa daha çok ağırlık verir,
+    böylece CrossEntropy modeli "hep çoğunluk" diyerek çökmez. count=0 → 1'e çekilir.
+    """
+    y = np.asarray(y, dtype=int)
+    counts = np.bincount(y, minlength=n_classes).astype(float)
+    counts[counts == 0] = 1.0
+    return len(y) / (n_classes * counts)
+
+
 def arrays_to_loader(X, y, batch_size: int = 64, shuffle: bool = False,
                      seed: Optional[int] = None) -> DataLoader:
     """(X, y) dizilerinden DataLoader. Shuffle deterministik (seed'li generator)."""
@@ -96,17 +108,23 @@ def train(
     device: str = "cpu",
     seed: Optional[int] = None,
     optimizer: str = "adamw",
+    class_weight=None,
 ) -> dict:
     """Modeli eğitir, {'train_loss': [...], 'val_loss': [...]} history döndürür.
 
     val_loader verilirse: en iyi val loss state'i saklanır (checkpoint) ve eğitim
     sonunda geri yüklenir; patience verilmişse early stopping uygulanır.
+    `class_weight` verilirse (sınıf başına ağırlık) CrossEntropy dengelenir (dengesiz veri).
     """
     if seed is not None:
         set_seed(seed)
     dev = resolve_device(device)
     model.to(dev)
-    criterion = nn.CrossEntropyLoss()
+    weight_tensor = (
+        torch.as_tensor(np.asarray(class_weight), dtype=torch.float32, device=dev)
+        if class_weight is not None else None
+    )
+    criterion = nn.CrossEntropyLoss(weight=weight_tensor)
     opt = _make_optimizer(model, optimizer, learning_rate, weight_decay)
 
     history = {"train_loss": [], "val_loss": []}

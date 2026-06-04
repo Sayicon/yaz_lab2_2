@@ -77,6 +77,25 @@ Unsupervised/autoencoder fallback'e gerek yok, `src/models/autoencoder.py` place
 oluşturulmadı. `ATT_FLAG` binary eşlemesi: `1 → 1` (saldırı), `-999 → 0` (etiketsiz =
 normal); `attack_value` config'ten okunur (`config/data/batadal.yaml`).
 
+### DL sınıf ağırlıklandırma + BATADAL genelleme bulgusu (2026-06-04, FAZ 6)
+
+**Karar:** DL modellerinin eğitiminde `class_weight: balanced` (sklearn formülü
+`n / (n_classes × count_c)`) **config'ten** uygulanır (default açık; `none` ile kapatılır).
+Gerekçe: BATADAL %5 anomali → ağırlıksız CrossEntropy "hep normal" diyerek çökebilir;
+ağırlıklandırma dengesizliği metodolojik olarak ele aldığımızı belgeler.
+
+**Bulgu (raporda kullanılacak):** Class weighting tek başına BATADAL'da F1'i kurtarmadı.
+Diagnostik (bkz. HATA-006) gösterdi ki sorun dengesizlik değil **genelleme**: BATADAL
+zaman-sıralı test penceresindeki saldırılar train'dekilerden farklı; supervised DL gördüğü
+imzaları ezberleyip yeni saldırılara genelleyemiyor (test `P(anomali)` ort. ~0.03, eşik
+taramasında bile F1≈0.04). Otomata normal-davranış geçiş olasılığını modelleyip düşük
+olasılıklı sapmaları işaretlediği için yeni saldırılara daha iyi genelliyor (F1≈0.14).
+
+→ Raporda: "Dengesizliği `class_weight=balanced` ile ele aldık; buna rağmen DL, BATADAL'ın
+non-stationary temporal split'inde genelleyemedi (F1≈0). Bu, normal-modelleyen yorumlanabilir
+otomatanın bu senaryodaki **dayanıklılık avantajını** gösterir." SKAB'da (dengeli, stationary)
+DL beklendiği gibi güçlü (0.82–0.86) → DL implementasyonu doğru, sorun veri/split doğasında.
+
 ### BATADAL CSV format kuirki (2026-06-03)
 
 Gerçek BATADAL dağıtımında virgülden sonra boşluk var (` L_T1`, ` 1.1`) ve sütun
