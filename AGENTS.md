@@ -6,7 +6,7 @@
 >
 > **🔄 SENKRON KURALI:** Bu beş konudan birinde bir değişiklik gerekiyorsa (evdeki hesap çarşıya uymadı, yani plan uygulamayla çelişti; ya da yeni bir dosya/modül/karara ihtiyaç doğdu) → ajanın yapması gereken **ilk iş**, ilgili plan dosyasını (`docs/…md`) açmak ve gerekli değişikliği orada yapmaktır. AGENTS.md'deki özet ile `docs/` içeriği **her zaman tutarlı** kalmalıdır.
 >
-> **💾 COMMIT KURALI:** Commit atmadan önce **mutlaka kullanıcıya sorulur**; onay geldikten sonra commit ve ardından gelen işler (push, log kaydı vb.) yapılır. Kullanıcı onaylamadan commit atılmaz.
+> **💾 COMMIT KURALI:** Ajan uygun gördüğünde doğrudan commit/push atabilir; onay gerekmez.
 
 ---
 
@@ -123,7 +123,7 @@ Her fazda şu sıra izlenir. **Adımlar atlanmaz.**
 
 **1) Faz başlamadan — yedek al.** Faza başlamadan önce, o fazın AGENTS.md'deki tüm maddeleri (A + B) olduğu gibi [docs/faz-yedekleri.md](docs/faz-yedekleri.md) dosyasına **eklenir** (silme yok, hep en alta eklenir). Bu, ileride kısaltılacak adımların tam halini arşivler.
 
-**2) Commit öncesi onay zorunlu.** Ajan commit atmadan **önce kullanıcıya sorar.** Onay gelmeden commit/push yapılmaz. Onay sonrası commit ve ardı arkasına gelen işler (push, log kaydı, AGENTS.md güncelleme) yapılır.
+**2) Commit öncesi onay zorunlu değil.** Ajan uygun gördüğünde doğrudan commit atabilir; push öncesinde de onay gerekmez.
 
 **3) Commit sayısı: faz başına ~2.** Tipik olarak **2 commit yeterlidir**: (A) testler, (B) uygulama. Sırf doküman güncellemesi (AGENTS.md kısaltma + versiyon notu + sade anlatım) için **ayrı bir 3. commit atılmaz**; bu düzenlemeler çalışma ağacında bırakılıp **bir sonraki commit'e** dahil edilir.
 
