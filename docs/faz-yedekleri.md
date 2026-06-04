@@ -317,3 +317,70 @@ Yazım sırasında küçük bir ders alındı: "tüm kayıtların log-olasılık
 Sonuç: **15 yeni test, toplam 92 passed / 1 skipped.** İki commit: testler + uygulama.
 
 📌 Commit: `c5f880d` · v9 — `a19c609` · v10
+
+---
+
+## FAZ 5 — Başlangıç Yedeği
+
+**Sorumlu: Efe (ortak — bu glue layer)**
+
+### A — Testler (önce commit'le)
+- [ ] `test_experiments.py`: `run_single` çağrısı → metrics dict, decisions list, config saved.
+- [ ] `test_experiments.py`: Aynı config + aynı seed → aynı sonuç (reproducibility).
+- [ ] `test_experiments.py`: Hydra multirun (2 seed × 1 model) → 2 output klasörü.
+- [ ] `test_experiments.py`: **Resume mantığı** — aynı config için `metrics.json` varsa run skip ediliyor (Colab timeout fallback).
+- [ ] `test_experiments.py`: Prediction'lar `(source_file, row_index)` ile indekslenmiş, McNemar için sample alignment garantili.
+- [ ] `test_metrics.py`: Accuracy/Precision/Recall/F1 → scikit-learn referans değerleriyle eşleşiyor, `zero_division=0`.
+- [ ] `test_statistical_tests.py`: Wilcoxon → bilinen iki dağılımda doğru p-value.
+- [ ] `test_statistical_tests.py`: McNemar → bilinen 2x2 contingency table'da doğru çıktı.
+- [ ] `test_unseen_synthesizer.py`: Sentetik unseen pattern üretimi (test pattern'larının %X karakteri permüte edilir) deterministik (seed ile).
+- [ ] **Testleri commit'le.**
+
+### B — Uygulama
+- [ ] `src/experiments/run_single.py`: Hydra @main entry. Akış: load → split → preprocess → train → evaluate → explain → save. Eğer `metrics.json` zaten varsa **skip** (resume).
+- [ ] `src/experiments/run_matrix.py`: Hydra multirun script — `python run_matrix.py -m model=lstm,cnn1d,automata seed=42,123,2026,7,999 scenario=original,noise,unseen`.
+- [ ] `src/data/unseen_synthesizer.py`: `synthesize_unseen(pattern_stream, corruption_rate, seed)` → sentetik unseen pattern stream (Risk #5'in Yorum B).
+- [ ] `src/evaluation/metrics.py`: Tüm metric'ler tek interface, `zero_division=0`, NaN'i 0'a çek + log uyarısı.
+- [ ] `src/evaluation/statistical_tests.py`: Wilcoxon (paired, model-vs-model F1 across seeds) + McNemar (prediction-level disagreement, sadece BATADAL test set'inde).
+- [ ] `src/evaluation/reporters.py`: Sonuçları `results/tables/` altına CSV (mean ± std). README için Markdown tablo üretici. Predictions `parquet` formatında (source_file, row_index indeksli).
+- [ ] Sanity run: 1 seed × 1 model × 1 senaryo → end-to-end çalışıyor mu?
+- [ ] Testleri çalıştır → `test-logs/faz-5.txt`.
+- [ ] **AGENTS.md'yi güncelle.**
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+
+### FAZ 5 — Ne Yaptık (sade anlatım)
+
+Bu faz, daha önce yaptığımız tüm parçaları (veri okuma, otomata, derin öğrenme,
+açıklama) **tek bir düğmeye** bağlayan "yapıştırıcı" katmandı. Birkaç terim:
+
+- **Deney koşucusu (`run_single`):** "Şu veri setini al, şu modeli, şu senaryoyu
+  uygula" deyince; veriyi yüklüyor → eğitim/test'e bölüyor → ölçekliyor → modeli
+  eğitiyor → başarısını ölçüyor → (otomata için) kararların açıklamasını çıkarıyor →
+  hepsini diske kaydediyor. Yani bir deneyi baştan sona tek çağrıyla yapıyor.
+- **Resume (kaldığı yerden devam):** Bir deney bittiğinde sonucu (`metrics.json`)
+  diske yazılıyor. Aynı deney tekrar istenirse, sıfırdan hesaplamak yerine kayıtlı
+  sonucu okuyup geçiyor. Colab gibi yerlerde işlem yarıda kesilirse zaman kaybı olmasın diye.
+- **Deney matrisi (`run_matrix`):** Tek tek değil, "şu modeller × şu tohumlar × şu
+  senaryolar"ın hepsini sırayla koşturup her birini ayrı klasöre yazıyor.
+- **Metrikler:** Modelin ne kadar doğru olduğunu ölçen sayılar (doğruluk, kesinlik,
+  duyarlılık, F1). Hazır ve güvenilir bir kütüphaneyle (scikit-learn) birebir aynı
+  çıktığını testle doğruladık. "Hiç anomali tahmin etmediyse" bölme sıfıra düşmesin
+  diye güvenli (0 veriyor, NaN değil).
+- **İstatistiksel testler:** İki modelin farkı "şans eseri mi, gerçek mi?" sorusunu
+  yanıtlayan testler (Wilcoxon, McNemar). Sunumda "model A, B'den anlamlı derecede
+  iyi" diyebilmek için.
+- **Tahmin tablosu:** Her tahmini "hangi dosyanın hangi satırı" bilgisiyle saklıyoruz
+  (parquet formatında). Böylece iki modelin **aynı** örnekteki kararını yan yana
+  koyup karşılaştırabiliyoruz (McNemar için şart).
+- **Sentetik unseen:** Test desenlerinin bir kısım harfini bilerek bozup "daha önce
+  görülmemiş" desenler üretiyoruz (stress-test). Aynı tohumla hep aynı bozma → tekrarlanabilir.
+
+Bir tasarım kararı: **açıklama (karar izi) yalnızca otomata için** üretiliyor — derin
+öğrenme "kara kutu" olduğu için onun adım adım gerekçesi yok; ama başarı metrikleri
+her iki model için de hesaplanıyor (adil karşılaştırma).
+
+Önce 16 testi yazıp commit ettik (TDD), sonra kodu yazıp yeşile çevirdik. Gerçek
+BATADAL verisiyle uçtan uca bir deneme (sanity) de koşturduk — çalışıyor, resume dahil.
+Bu fazda **hata çıkmadı**. **Toplam 108 test geçti, 1'i (GPU) atlandı.** İki commit: testler + kod.
+
+📌 Commit: `9b56f7e` · v11 — `b8a397a` · v12
