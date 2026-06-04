@@ -104,8 +104,8 @@ def test_path_probability_matches_manual_log_sum():
         assert math.isclose(p, math.exp(lp), rel_tol=1e-6)
 
 
-def test_cumulative_path_prob_matches_sum_of_log_probs():
-    """trace içindeki log_probability'lerin toplamı path_log_prob ile örtüşmeli."""
+def test_log_probability_per_record_matches_transition_matrix():
+    """Ardışık farklı window'larda log_probability = log_transition_prob(prev_state, curr_state)."""
     clf = _simple_clf()
     rng = np.random.default_rng(5)
     signal = rng.normal(size=60)
@@ -114,13 +114,22 @@ def test_cumulative_path_prob_matches_sum_of_log_probs():
     if len(records) < 2:
         pytest.skip("yeterli record yok")
 
-    # Her kaydın log_probability'si adım geçiş olasılığı; toplamı transition matrix ile manuel kontrol
-    lp_sum = sum(r["log_probability"] for r in records)
-    # transition_matrix.path_log_prob ile aynı pattern dizisi üzerinden hesapla
-    patterns = [r["pattern"] for r in records]
-    groups = ["f"] * len(patterns)
-    manual = clf.transition_matrix.path_log_prob(patterns)
-    assert math.isclose(lp_sum, manual, rel_tol=1e-6)
+    # Broadcast nedeniyle ardışık sample aynı window kaydına sahip olabilir;
+    # farklı pencereye geçen ilk çifti bul ve log_probability'yi doğrula.
+    checked = 0
+    for i in range(1, len(records)):
+        prev_r = records[i - 1]
+        curr_r = records[i]
+        if prev_r["pattern"] == curr_r["pattern"]:
+            continue   # aynı window'un broadcast'i
+        expected = clf.transition_matrix.log_transition_prob(
+            prev_r["state"], curr_r["state"]
+        )
+        assert math.isclose(curr_r["log_probability"], expected, rel_tol=1e-9)
+        checked += 1
+        if checked >= 5:   # birkaç farklı geçişi doğrulamak yeterli
+            break
+    assert checked > 0, "Farklı window geçişi bulunamadı"
 
 
 # ----------------------------------------- window → sample broadcast

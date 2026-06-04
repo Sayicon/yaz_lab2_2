@@ -1,0 +1,10 @@
+{
+  "time_step": 0,
+  "state": "bacc",
+  "pattern": "bacc",
+  "status": "seen",
+  "mapped_to": null,
+  "probability": 0.01176470588235294,
+  "log_probability": -4.442651256490317,
+  "decision": 1
+}

@@ -1,0 +1,10 @@
+{
+  "time_step": 2,
+  "state": "ccaa",
+  "pattern": "ccaa",
+  "status": "seen",
+  "mapped_to": null,
+  "probability": 0.04819277108433734,
+  "log_probability": -3.0325462466767075,
+  "decision": 0
+}

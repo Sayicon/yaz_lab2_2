@@ -1,0 +1,10 @@
+{
+  "time_step": 1,
+  "state": "acca",
+  "pattern": "acca",
+  "status": "seen",
+  "mapped_to": null,
+  "probability": 0.02352941176470588,
+  "log_probability": -3.7495040759303713,
+  "decision": 0
+}

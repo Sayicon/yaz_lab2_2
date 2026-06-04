@@ -1,0 +1,10 @@
+{
+  "time_step": 4,
+  "state": "aabb",
+  "pattern": "aabb",
+  "status": "seen",
+  "mapped_to": null,
+  "probability": 0.03571428571428573,
+  "log_probability": -3.3322045101752034,
+  "decision": 0
+}

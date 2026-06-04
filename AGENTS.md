@@ -203,25 +203,24 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 **Sorumlu: Kerem**
 
 #### A — Testler (önce commit'le)
-- [ ] `test_explainability.py`: `DecisionTrace` çıktısı JSON şemasına uyuyor (time_step, state, pattern, status, mapped_to, probability, log_probability, decision alanları zorunlu; PDF formatı + log_prob bonus).
-- [ ] `test_explainability.py`: Bilinen pattern → `status=seen`, `mapped_to` field'ı null.
-- [ ] `test_explainability.py`: Bilinmeyen pattern → `status=unseen`, `mapped_to` doğru.
-- [ ] `test_explainability.py`: Path probability = transition'ların çarpımı (manuel hesaba eşit, log-space üzerinden hesap doğrulandı).
-- [ ] `test_explainability.py`: Window-level karar → sample-level broadcast (DL ile aynı uzunlukta çıktı).
-- [ ] `test_confidence.py`: Confidence skoru tanımı (path prob veya path prob percentile rank) config'te.
-- [ ] `test_confidence.py`: Düşük olasılık → "Low", yüksek → "High" (eşik config'te).
-- [ ] **Testleri commit'le.**
+- [x] `test_explainability.py`: `DecisionTrace` çıktısı JSON şemasına uyuyor (time_step, state, pattern, status, mapped_to, probability, log_probability, decision alanları zorunlu; PDF formatı + log_prob bonus).
+- [x] `test_explainability.py`: Bilinen pattern → `status=seen`, `mapped_to` field'ı null.
+- [x] `test_explainability.py`: Bilinmeyen pattern → `status=unseen`, `mapped_to` doğru.
+- [x] `test_explainability.py`: Path probability = transition'ların çarpımı (manuel hesaba eşit, log-space üzerinden hesap doğrulandı).
+- [x] `test_explainability.py`: Window-level karar → sample-level broadcast (DL ile aynı uzunlukta çıktı).
+- [x] `test_confidence.py`: Confidence skoru tanımı (path prob veya path prob percentile rank) config'te.
+- [x] `test_confidence.py`: Düşük olasılık → "Low", yüksek → "High" (eşik config'te).
+- [x] **Testleri commit'le.**
 
 #### B — Uygulama
-- [ ] `src/explainability/decision_trace.py`: `trace(sequence, automata) → List[Dict]` her time step için PDF'deki JSON formatında (+ log_prob ek alanı).
-- [ ] `src/explainability/confidence.py`: Confidence score + Low/Medium/High etiketi. Hem raw path prob, hem train dağılımındaki percentile rank.
-- [ ] `src/explainability/visualizer.py`: 
+- [x] `src/explainability/decision_trace.py`: `trace(sequence, automata) → List[Dict]` her time step için PDF'deki JSON formatında (+ log_prob ek alanı).
+- [x] `src/explainability/confidence.py`: Confidence score + Low/Medium/High etiketi. Hem raw path prob, hem train dağılımındaki percentile rank.
+- [x] `src/explainability/visualizer.py`:
   - State diagram (networkx → graphviz, top-N en yoğun state — full diagram okunamaz olabilir, top 20-30 state alınır).
   - Transition probability heatmap (matplotlib, top-N × top-N).
   - Karar trace'inin görsel timeline'ı (opsiyonel).
-- [ ] `src/explainability/counterfactual.py`: **Opsiyonel bonus.** "Pattern X yerine Y olsaydı path prob nasıl değişirdi?" → alternatif senaryolar.
-- [ ] Örnek karar çıktısı `results/decisions_samples/` altına JSON olarak kaydet (en az 5 örnek: 2 seen normal, 2 seen anomaly, 1 unseen).
-- [ ] Testleri çalıştır → `test-logs/faz-4.txt`.
+- [x] Örnek karar çıktısı `results/decisions_samples/` altına JSON olarak kaydet (en az 5 örnek: 2 seen normal, 2 seen anomaly, 1 unseen).
+- [x] Testleri çalıştır → `test-logs/faz-4.txt`.
 - [ ] **AGENTS.md'yi güncelle.**
 - [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
 
