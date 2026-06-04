@@ -389,7 +389,7 @@ Bu fazda **hata çıkmadı**. **Toplam 108 test geçti, 1'i (GPU) atlandı.** İ
 
 ## FAZ 6 — Başlangıç Yedeği
 
-**Sorumlu: Efe (run) + Kerem (analiz)**
+**Sorumlu: Kerem**
 
 ### A — Testler (önce commit'le)
 - [ ] `test_full_pipeline.py`: SKAB + LSTM + 1 fold + 1 seed → tam pipeline error-free çalışıyor.
@@ -412,12 +412,13 @@ Bu fazda **hata çıkmadı**. **Toplam 108 test geçti, 1'i (GPU) atlandı.** İ
 - [ ] **AGENTS.md'yi güncelle.**
 - [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
 
-### FAZ 6 — Ne Yaptık (sade anlatım — Kerem analiz kısmı)
+### FAZ 6 — Ne Yaptık (sade anlatım)
 
-Bu faz iki kişilik: **Efe** bütün deneyleri (5 farklı tohum × tüm modeller × tüm
-senaryolar) güçlü bir bilgisayarda (Colab) koşturacak; **ben (Kerem)** bu deneylerin
-sonuçlarını **okuyup analiz eden** araçları ve her şeyin uçtan uca çalıştığını kanıtlayan
-testleri yazdım. Terimler:
+Bu faz benim (Kerem). İki parçası var: (1) bütün deneylerin sonuçlarını **okuyup analiz
+eden** araçlar + her şeyin uçtan uca çalıştığını kanıtlayan testler — bunları yazdım;
+(2) tüm matrisin (5 farklı tohum × tüm modeller × tüm senaryolar) güçlü bir bilgisayarda
+(Colab T4) koşturulması — bu **kalan adım**, GPU gerektirdiği için Colab'da yapılacak.
+Terimler:
 
 - **Tam pipeline testi:** "Veri gir → model eğit → sonucu ölç → kaydet" zincirinin
   baştan sona hatasız döndüğünü kontrol eden testler. İki kritik yolu denedik: SKAB
@@ -447,6 +448,6 @@ kurulu değildi, 6 test fail oluyordu; `pip install pyarrow` ile çözüldü (bk
 `docs/hata-kayitlari.md` HATA-004).
 
 Sonuç: **16 yeni test, toplam 124 passed / 1 skipped.** İki commit: testler + analiz kodu.
-Tam 5-seed matris + canonical sonuç tabloları Efe'nin Colab koşusundan gelecek.
+Tam 5-seed matris + canonical sonuç tabloları Colab koşusundan gelecek (bu fazın kalan adımı).
 
 📌 Commit: `3e7a757` · v13 (testler) — `85451e5` · v14 (analiz katmanı)

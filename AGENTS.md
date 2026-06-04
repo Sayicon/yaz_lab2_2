@@ -219,10 +219,10 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 6 — Tam Deney Matrisi (Aşama 1: Baseline) — Analiz katmanı ✅ / Full run ⏳
-**Sorumlu: Efe (run) + Kerem (analiz)**
+### FAZ 6 — Tam Deney Matrisi (Aşama 1: Baseline) — Analiz + tooling ✅ / Full run ⏳
+**Sorumlu: Kerem**
 
-> **Durum:** Kerem'in **analiz katmanı + lokal sanity** kısmı bitti (kod + testler + gerçek veriyle uçtan uca doğrulama). **Tam 5-seed × tüm model matrisi (Colab T4 full run)** Efe'de — `run_single` resume mantığıyla koşulacak; canonical `results/tables/baseline_*.csv` + figürler o koşudan commit'lenecek. Aşağıda Kerem-analiz maddeleri işaretli, Efe-run maddeleri açık bırakıldı.
+> **Durum:** Analiz katmanı + lokal sanity bitti (kod + testler + gerçek veriyle uçtan uca doğrulama). **Tam 5-seed × tüm model matrisi (Colab T4 full run)** kaldı — `run_single` resume mantığıyla koşulacak; canonical `results/tables/baseline_*.csv` + figürler o koşudan commit'lenecek.
 
 #### A — Testler ✅
 - [x] `test_full_pipeline.py`: SKAB + LSTM + 1 fold + 1 seed → tam pipeline error-free (sentetik enjeksiyon, GroupKFold yolu).
@@ -231,9 +231,9 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [x] **Testleri commit'le.**
 
 #### B — Uygulama
-- [ ] **Aşama 1 baseline matrix (full, 5 seed)** — *Efe (Colab T4)*. 2 veri seti × {LSTM, 1D-CNN, GRU, Automata} × {original, noise_σ0.10, unseen} × 5 seed. Mini noise sensitivity {0.05,0.20}.
+- [ ] **Aşama 1 baseline matrix (full, 5 seed)** — Colab T4. 2 veri seti × {LSTM, 1D-CNN, GRU, Automata} × {original, noise_σ0.10, unseen} × 5 seed. Mini noise sensitivity {0.05,0.20}.
 - [x] Lokal: küçük matrix sanity (1 seed × tüm modeller, gerçek SKAB/BATADAL) → `scripts/run_baseline_sanity.py`. Pipeline + analiz uçtan uca doğrulandı.
-- [ ] Colab T4: full run, Drive senkron + commit. **Resume aktif** (Faz 5). — *Efe*.
+- [ ] Colab T4: full run, Drive senkron + commit. **Resume aktif** (Faz 5).
 - [x] `results/tables/baseline_f1.csv` + `baseline_full_metrics.csv` üretici (`baseline.build_baseline_tables` / `write_baseline_outputs`) — mean ± std, lokal doğrulandı (canonical tablo full run'dan).
 - [x] Confusion matrix + PR + ROC görselleri (`src/evaluation/plots.py`) — anomali=pozitif, PR sınıf dengesizliğinde öncelikli; lokal üretildi.
 - [x] Wilcoxon sürücüsü (`baseline.model_pair_wilcoxon`) — model çiftleri, F1, seed/fold boyunca.
@@ -241,12 +241,12 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 - [x] Doğal unseen rate raporu (`baseline.natural_unseen_rate_report`).
 - [x] Testleri çalıştır → `test-logs/faz-6.txt` (**124 passed, 1 skipped**).
 - [x] **AGENTS.md'yi güncelle** (bu blok).
-- [ ] **Faz sonu akışı** — full run sonrası Efe tarafından kapatılır.
+- [ ] **Faz sonu akışı** — full run sonrası kapatılır.
 
 ---
 
 ### FAZ 7 — Parametre Duyarlılığı (Aşama 2)
-**Sorumlu: Kerem**
+**Sorumlu: Efe**
 
 #### A — Testler (önce commit'le)
 - [ ] `test_param_sweep.py`: Sweep config'i okunuyor, beklenen kombinasyon sayısı üretiliyor (4×4=16).
@@ -268,7 +268,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 ---
 
 ### FAZ 8 — Rapor (README.md) & Son Kontroller
-**Sorumlu: Efe**
+**Sorumlu: Kerem**
 
 - [ ] `README.md` toplu yazımı. Bölümler:
   1. Proje özeti + motivasyon.
