@@ -81,3 +81,17 @@
 - **Durum:** ✅ Çözüldü
 - **Commit:** — (repo dışı)
 - **Rapor notu:** Ortam standardizasyonu (conda) "bende çalışıyor" sorununu baştan engelliyor.
+
+## HATA-004 — pyarrow eksik: FAZ 5 prediction parquet testleri lokalde fail
+- **Tarih:** 2026-06-04
+- **Faz:** FAZ 6 (FAZ 5 testleri merge sonrası)
+- **Kategori:** Ortam / Araç
+- **Önem:** Orta (6 test fail — `df.to_parquet` çağıran her run_single yolu)
+- **Belirti:** `tests/test_experiments.py` 6 test FAILED → `ImportError: Unable to find a usable engine; tried using: 'pyarrow', 'fastparquet'. ... Missing optional dependency 'pyarrow'.`
+- **Kök neden:** `reporters.save_predictions` parquet yazıyor (pyarrow gerektirir). pyarrow `requirements.txt`/`environment.yml`'de **listeli** ama bu makinedeki aktif Python ortamına kurulu değildi (efe'nin ortamında vardı → faz-5.txt'de 108 passed).
+- **Nasıl yakalandı:** `python -m pytest` merge sonrası → 6 failed; ilk fail'in traceback'i pyarrow engine eksikliğini gösterdi.
+- **Çözüm:** `python -m pip install pyarrow`. (Kod/deklarasyon değişmedi; yalnız lokal ortam senkronize edildi.)
+- **Doğrulama:** Tam paket **108 passed, 1 skipped** → ardından FAZ 6 ile **124 passed, 1 skipped**.
+- **Durum:** ✅ Çözüldü
+- **Commit:** — (lokal ortam, kod değişikliği yok)
+- **Rapor notu:** Opsiyonel pandas bağımlılıkları (parquet→pyarrow) ortam kurulumunda eksik kalabiliyor; `pip install -r requirements.txt`/conda env tam kurulmalı.
