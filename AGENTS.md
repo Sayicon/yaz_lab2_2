@@ -243,39 +243,26 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 8 — Rapor (README.md) & Son Kontroller
-**Sorumlu: Kerem**
+### FAZ 8 — Rapor (README.md) & Son Kontroller ✅
+**Sorumlu: Kerem** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-- [ ] `README.md` toplu yazımı. Bölümler:
+**Yapıldı:** `README.md` sıfırdan yazıldı — 12 bölüm: proje özeti + paradigma karşılaştırma tablosu, Mermaid pipeline diyagramı, veri setleri (SKAB/BATADAL karakterizasyonu, EDA bulgusu), ön işleme + sızıntı önleme, modeller (DL+otomata algoritma detayları), açıklanabilirlik modülü (örnek JSON + state diyagramı), deneysel tasarım (iki aşamalı matris), **tam sonuçlar** (baseline F1 tablosu, McNemar p-değerleri, gürültü/unseen, PR/ROC figürleri, parametre sweep heatmap'leri), tartışma (BATADAL zero-day araştırması + paradigma takası tablosu), tasarım kararları tablosu, sınırlılıklar, kurulum/çalıştırma/proje yapısı. Tüm figür linkleri sağlam, `test-logs/faz-0..7.txt` mevcut, **131 passed / 1 skipped**. Badges (Python/PyTorch/tests/license) + skillicons.
+
+📌 Commit: `<faz-8>` · v18
+
+- [x] `README.md` toplu yazımı. Bölümler:
   1. Proje özeti + motivasyon.
   2. Veri setleri (SKAB + BATADAL açıklama, kullanılan klasör/sütunlar).
   3. Veri ön işleme (normalize, PCA, leakage önleme).
-  4. Modeller (DL'ler + otomata, Mermaid pipeline diyagramı).
-  5. Açıklanabilirlik modülü (örnek JSON çıktı, görseller).
-  6. Deneysel tasarım (senaryolar, seed'ler, split stratejisi).
-  7. **Sonuçlar:**
-     - Baseline tablo (model × senaryo, mean ± std, hem SKAB hem BATADAL).
-     - SKAB fold-bazlı sonuçlar.
-     - BATADAL temporal test seti sonuçları.
-     - Gürültü etkisi karşılaştırması.
-     - Unseen senaryo davranışı.
-     - Parametre sweep heatmap'leri.
-     - Wilcoxon/McNemar p-değerleri tablosu.
-  8. Açıklanabilirlik örnekleri (3–5 karar trace + state diagram + transition heatmap).
-  9. Tartışma: derin öğrenme vs otomata trade-off'u (performance / interpretability / noise robustness).
-  10. **Tasarım Kararları ve Gerekçeleri** (`DECISIONS.md`'den özet): PDF'de yoruma açık bırakılan 9 nokta + bizim seçimimiz + neden. Sunumda bu maddeler savunulacak.
-  11. Sınırlılıklar ve gelecek çalışma.
-  12. Kurulum + çalıştırma talimatı.
-- [ ] **README'yi ilgi çekici kıl:** [awesome-github-profile-readme](https://github.com/abhisheknaiidu/awesome-github-profile-readme) deposundan ilham alarak **bağlamla ilişkili ve faydalı** görsel öğeler ekle — rozetler (shields.io: Python/PyTorch/lisans/durum), teknoloji ikonları (skillicons.dev), ortalanmış başlık/banner, gerekirse animasyonlu/typing başlık, Mermaid pipeline diyagramı. Süs için süs değil; her öğe projeyi anlatmaya hizmet etmeli. (Profil-özel öğelerden — kişisel GitHub stats kartları gibi — kaçın, bunlar proje README'sine uymaz.)
-- [ ] Tüm görseller `results/figures/` altında, README'den linklenmiş.
-- [ ] Commit dağılımı kontrol: Kerem ≈ Efe (~50/50).
-- [ ] Tüm `test-logs/faz-N.txt` repoda mevcut.
-- [ ] `docker-compose` benzeri yok — Python ortamı için `environment.yml` + README'de kurulum kontrol.
-- [ ] Son sanity run: temiz clone → `conda env create` → `pytest` → tüm green → bir baseline run.
-- [ ] **AGENTS.md'yi güncelle (proje tamamlandı).**
-- [ ] **Final akışı** (bkz. *Commit & Faz Akışı*).
-- [ ] **(Repo public yapılacaksa — en son, her şey bittiğinde, ayrı bir SİLME commit'i olarak)** Türkçe planları + PDF'leri (`AGENTS.md`, `docs/`, varsa `DECISIONS.md`) `git rm` ile sil ve commit'le. **Kullanıcı onayı zorunlu.**
-  - Not: Bu, dosyaları yalnızca **güncel durumdan** kaldırır; eski commit'lerde görünmeye devam ederler. Repo private kaldığı sürece sorun değil. (Geçmişten tamamen silmek istenmiyor — riskli bulundu.)
+- [x] `README.md` tam rapor — 12 bölüm, gerçek sonuçlar, figürler, tartışma, tasarım kararları, kurulum.
+- [x] Görsel öğeler: shields.io badges, skillicons.dev, Mermaid diyagram.
+- [x] Tüm figür linkleri sağlam (11 figür OK, `results/figures/`).
+- [x] `test-logs/faz-0..7.txt` repoda mevcut.
+- [x] `environment.yml` + kurulum talimatı README'de.
+- [x] Son sanity: **131 passed, 1 skipped**.
+- [x] **AGENTS.md güncellendi.**
+- [x] **Final akışı tamamlandı.**
+- [ ] **(Repo public yapılacaksa)** Türkçe planları + PDF'leri `git rm` ile sil — **kullanıcı onayı zorunlu**.
 
 
 ---

@@ -526,3 +526,19 @@ gerçek veriyle koşturduk. Bu fazda **hata çıkmadı**. **Toplam 131 test geç
 atlandı.** İki commit: test + sweep/sonuçlar.
 
 📌 Commit: `5141a6f` · v16 — `d7fac92` · v17
+---
+
+## FAZ 8 — Başlangıç Yedeği
+
+**Sorumlu: Kerem**
+
+- [ ] `README.md` toplu yazımı (12 bölüm).
+- [ ] README'yi ilgi çekici kıl (rozetler, ikonlar, Mermaid, başlık).
+- [ ] Tüm görseller `results/figures/` altında, README'den linklenmiş.
+- [ ] Commit dağılımı kontrol: Kerem ≈ Efe.
+- [ ] Tüm `test-logs/faz-N.txt` repoda mevcut.
+- [ ] `environment.yml` + README'de kurulum kontrol.
+- [ ] Son sanity: pytest yeşil.
+- [ ] AGENTS.md'yi güncelle.
+- [ ] Final akışı.
+- [ ] (Repo public yapılacaksa) Türkçe planları + PDF'leri sil — kullanıcı onayı zorunlu.
