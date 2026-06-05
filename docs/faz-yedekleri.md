@@ -472,3 +472,57 @@ Sonuç: **128 test** geçiyor; canonical tablolar + figürler repoda. İki ana c
 analiz) + Colab full-run sonuç commit'i.
 
 📌 Commit: `3e7a757` · v13 (testler) — `85451e5` · v14 (analiz) — `0dd9ca5` · v15 (full run)
+
+---
+
+## FAZ 7 — Başlangıç Yedeği
+
+**Sorumlu: Efe**
+
+### A — Testler (önce commit'le)
+- [ ] `test_param_sweep.py`: Sweep config'i okunuyor, beklenen kombinasyon sayısı üretiliyor (4×4=16).
+- [ ] **Testleri commit'le.**
+
+### B — Uygulama
+- [ ] window ∈ {3,4,5,6} × alphabet ∈ {3,4,5,6} × 2 veri seti × 3 seed × 1 senaryo (orijinal).
+- [ ] Her kombinasyon için: F1, state sayısı, transition density (non-zero/total).
+- [ ] Heatmap'ler:
+  - F1 (window × alphabet) — SKAB ve BATADAL ayrı.
+  - State count (window × alphabet).
+  - Transition density (window × alphabet).
+- [ ] Otomata state diagram örneği (en iyi config için) → `results/figures/state_diagram_best.png`.
+- [ ] README için parametre etkisi yorumu (ham veriden).
+- [ ] Testleri çalıştır → `test-logs/faz-7.txt`.
+- [ ] **AGENTS.md'yi güncelle.**
+- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+
+### FAZ 7 — Ne Yaptık (sade anlatım)
+
+Bu fazda otomata modelinin **iki ayarının** (pencere boyutu ve alfabe büyüklüğü)
+sonucu nasıl etkilediğini sistematik olarak ölçtük. Birkaç terim:
+
+- **Pencere boyutu (window):** Modelin bir "desen" sayarken kaç ardışık adıma baktığı
+  (3, 4, 5 veya 6).
+- **Alfabe büyüklüğü (alphabet):** Sinyali kaç farklı harfe (sembole) böldüğümüz
+  (3, 4, 5 veya 6 harf). Daha çok harf = daha ince ayrım.
+- **Sweep (tarama):** Bu iki ayarın tüm kombinasyonlarını (4×4=16) tek tek deneyip
+  hangisinin daha iyi olduğunu görmek. Her kombinasyonu 2 veri setinde, birkaç kez
+  (varyans için) koşturduk → toplam ~96 küçük deney (otomata hızlı, saniyeler sürdü).
+- **State (durum) sayısı:** Modelin öğrendiği farklı desen sayısı (sözlük büyüklüğü).
+- **Transition density (geçiş yoğunluğu):** Olası tüm desen-geçişlerinin ne kadarının
+  gerçekten görüldüğü. Düşükse model "seyrek" — çoğu geçişi sadece bir kez görmüş.
+
+Her kombinasyon için sonuçları **ısı haritası (heatmap)** olarak çizdik: renkli bir
+tablo, hangi ayar çiftinin daha iyi F1 verdiğini bir bakışta gösteriyor. Ayrıca en iyi
+ayarın otomatasının **state diyagramını** (desenler arası geçiş haritası) çizdik.
+
+**Öğrendiklerimiz:** Pencere ve alfabe büyüdükçe model daha çok desen öğreniyor (state
+sayısı artıyor) ama geçişler seyrekleşiyor. En iyi skorlar büyük ayarlarda çıktı, ama
+otomatanın genel skoru yine de düşük kaldı (daha önce not ettiğimiz tek-sinyal kısıtı ve
+BATADAL'ın genelleme zorluğu yüzünden). Bu yorumları README için DECISIONS.md'ye yazdık.
+
+Önce 1 testi (kombinasyon sayısı 16 mı?) yazıp commit ettik, sonra sweep kodunu yazıp
+gerçek veriyle koşturduk. Bu fazda **hata çıkmadı**. **Toplam 131 test geçti, 1'i (GPU)
+atlandı.** İki commit: test + sweep/sonuçlar.
+
+📌 Commit: `5141a6f` · v16 — `d7fac92` · v17

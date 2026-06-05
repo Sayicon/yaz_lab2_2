@@ -232,25 +232,14 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 ---
 
-### FAZ 7 — Parametre Duyarlılığı (Aşama 2)
-**Sorumlu: Efe**
+### FAZ 7 — Parametre Duyarlılığı (Aşama 2) ✅
+**Sorumlu: Efe** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-#### A — Testler (önce commit'le)
-- [ ] `test_param_sweep.py`: Sweep config'i okunuyor, beklenen kombinasyon sayısı üretiliyor (4×4=16).
-- [ ] **Testleri commit'le.**
+**Yapıldı:** `src/experiments/param_sweep.py` (`sweep_combinations`, `fit_automata_combo`, `run_param_combo`, `run_sweep`, `aggregate_sweep`, `plot_sweep_heatmap`, `write_sweep_outputs`) — veri/split/ön-işleme `run_single` yardımcılarıyla paylaşılır. `scripts/run_param_sweep.py` ile gerçek koşu: window∈{3,4,5,6}×alphabet∈{3,4,5,6} × 2 veri × 3 seed (SKAB→3 fold, BATADAL→tek split). Her kombinasyon: F1/accuracy/precision/recall + state sayısı + transition density. Çıktılar: `results/tables/param_sweep_{full,f1}.csv`, 6 heatmap (`sweep_{f1,state_count,transition_density}_{skab,batadal}.png`), `state_diagram_best.png`. Test: **131 passed, 1 skipped**, log `test-logs/faz-7.txt`.
 
-#### B — Uygulama
-- [ ] window ∈ {3,4,5,6} × alphabet ∈ {3,4,5,6} × 2 veri seti × 3 seed × 1 senaryo (orijinal).
-- [ ] Her kombinasyon için: F1, state sayısı, transition density (non-zero/total).
-- [ ] Heatmap'ler:
-  - F1 (window × alphabet) — SKAB ve BATADAL ayrı.
-  - State count (window × alphabet).
-  - Transition density (window × alphabet).
-- [ ] Otomata state diagram örneği (en iyi config için) → `results/figures/state_diagram_best.png`.
-- [ ] README için parametre etkisi yorumu (ham veriden).
-- [ ] Testleri çalıştır → `test-logs/faz-7.txt`.
-- [ ] **AGENTS.md'yi güncelle.**
-- [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*).
+**Bulgu (DECISIONS.md):** window×alphabet ↑ → state sayısı hızla büyür, transition density düşer (seyrekleşir); en iyi F1 büyük config'lerde (SKAB w6/a6≈0.29, BATADAL w6/a3≈0.17) ama mutlak skorlar düşük (1D PC1 + BATADAL genelleme kısıtı). README için heatmap + yorum hazır.
+
+📌 Commit: `5141a6f` · v16 (testler) — `d7fac92` · v17 (sweep + heatmap + state diagram)
 
 ---
 
