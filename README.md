@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:203a43,100:2c5364&height=220&section=header&text=Anomali%20Tespiti&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=40&desc=Derin%20%C3%96%C4%9Frenme%20%C2%B7%20A%C3%A7%C4%B1klanabilir%20Otomata%20%C2%B7%20SKAB%20%26%20BATADAL&descAlignY=62&descSize=16&descColor=a0c4ff" width="100%" alt="banner" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:16213e,100:0f3460&height=180&section=header&text=Anomali%20Tespiti&fontSize=60&fontColor=fff&animation=fadeIn&fontAlignY=36&desc=Derin%20%C3%96%C4%9Frenme%20vs%20A%C3%A7%C4%B1klanabilir%20Otomata%20%7C%20YazLab%20II&descSize=16&descColor=ccc&descAlignY=58" width="100%"/>
 
 <p>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white" alt="Python"></a>
@@ -323,7 +323,7 @@ results/  tablolar · figürler (commit'lenir)
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2c5364,50:203a43,100:0f2027&height=120&section=footer" width="100%" alt="footer" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f3460,100:16213e&height=100&section=footer" width="100%"/>
 
 <sub>Kocaeli Üniversitesi · BSM YazLab II · Proje 2 · TDD · 131 test ✅</sub>
 
