@@ -1,7 +1,6 @@
 <div align="center">
 
-<h1>🔍 Zaman Serisinde Anomali Tespiti</h1>
-<h3>Derin Öğrenme · Olasılıksal Otomata · Açıklanabilirlik</h3>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:203a43,100:2c5364&height=220&section=header&text=Anomali%20Tespiti&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=40&desc=Derin%20%C3%96%C4%9Frenme%20%C2%B7%20A%C3%A7%C4%B1klanabilir%20Otomata%20%C2%B7%20SKAB%20%26%20BATADAL&descAlignY=62&descSize=16&descColor=a0c4ff" width="100%" alt="banner" />
 
 <p>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white" alt="Python"></a>
@@ -12,11 +11,25 @@
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
 
-<img src="https://skillicons.dev/icons?i=python,pytorch,git,github" height="36" alt="teknoloji yığını" />
+<img src="https://skillicons.dev/icons?i=python,pytorch,git,github" height="32" alt="teknoloji yığını" />
 
 <p><em>Kocaeli Üniversitesi · Bilgisayar Mühendisliği · YazLab II — Proje 2</em></p>
 
 </div>
+
+---
+
+## 📋 İçindekiler
+
+| | |
+|---|---|
+| [🎯 Proje Özeti](#-proje-özeti) | [📊 Sonuçlar](#-sonuçlar) |
+| [🗺️ Pipeline](#️-pipeline) | [🧭 Tartışma](#-tartışma) |
+| [📦 Veri Setleri](#-veri-setleri) | [📐 Tasarım Kararları](#-tasarım-kararları) |
+| [🧹 Ön İşleme](#-veri-ön-i̇şleme) | [🚧 Sınırlılıklar](#-sınırlılıklar) |
+| [🤖 Modeller](#-modeller) | [🚀 Kurulum](#-kurulum) |
+| [💡 Açıklanabilirlik](#-açıklanabilirlik-modülü) | [👥 Yazarlar](#-yazarlar) |
+| [🧪 Deneysel Tasarım](#-deneysel-tasarım) | |
 
 ---
 
@@ -59,7 +72,7 @@ flowchart LR
 | Anomali oranı | **~%34.8** (dengeli) | **~%5.2** (dengesiz, zero-day) |
 | Etiket | `anomaly` sütunu | `ATT_FLAG` (`1`=saldırı, `-999`=normal) |
 | Doğa | durağan, çok-dosyalı | non-stationary, su altyapısı siber saldırısı |
-| Bölme | `StratifiedGroupKFold` (aynı dosya iki yanda olamaz) | zaman sıralı %60/20/20 |
+| Bölme | `StratifiedGroupKFold` | zaman sıralı %60/20/20 |
 
 İki veri seti **bilinçli zıt**: SKAB dengeli/durağan, BATADAL dengesiz/non-stationary. Bu zıtlık, iki paradigmanın güçlü-zayıf yönlerini ortaya çıkarır.
 
@@ -69,7 +82,7 @@ Veri repoya **dahil değil** (`.gitignore → data/`), tek komutla indirilir (SH
 python scripts/download_data.py download
 ```
 
-> **EDA bulgusu:** BATADAL'da PC1 varyansın yalnızca **%20.3**'ünü açıklıyor. Otomata tek boyutla çalıştığından bu bir bilgi kaybı riskidir; sonuçlar bu kısıt göz önünde yorumlanmalıdır (bkz. `docs/DECISIONS.md` #9).
+> **EDA bulgusu:** BATADAL'da PC1 varyansın yalnızca **%20.3**'ünü açıklıyor. Otomata tek boyutla çalıştığından bu bir bilgi kaybı riskidir (bkz. `docs/DECISIONS.md` #9).
 
 <div align="center">
 <img src="results/figures/eda_batadal_attflag_timeline.png" width="80%" alt="BATADAL saldırı zaman çizelgesi">
@@ -130,7 +143,7 @@ Otomatanın her kararı PDF formatında bir **karar izine** döküldür:
 }
 ```
 
-Her adımda: hangi state, pattern tanınıyor mu (`seen`/`unseen`), geçiş olasılığı, karar (0/1). `ConfidenceScorer` her karara ayrıca **Low/Medium/High** güven etiketi verir (train dağılımında percentile rank). Örnek karar çıktıları: `results/decisions_samples/`.
+Her adımda: hangi state, pattern tanınıyor mu (`seen`/`unseen`), geçiş olasılığı, karar (0/1). `ConfidenceScorer` her karara ayrıca **Low/Medium/High** güven etiketi verir. Örnek karar çıktıları: `results/decisions_samples/`.
 
 <div align="center">
 <img src="results/figures/state_diagram_best.png" width="65%" alt="Otomata state diyagramı">
@@ -141,23 +154,14 @@ Her adımda: hangi state, pattern tanınıyor mu (`seen`/`unseen`), geçiş olas
 
 ## 🧪 Deneysel Tasarım
 
-### Aşama 1 — Baseline Karşılaştırma (120 deney)
+**Aşama 1 — Baseline (120 deney):** `2 veri × 4 model × 3 senaryo × 5 seed`
+- Sabit parametreler: window=4, alphabet=3
+- Senaryolar: `original` · `noise` (σ=0.10×train_std) · `unseen`
+- Seed'ler: `[42, 123, 2026, 7, 999]`
 
-```
-2 veri seti × 4 model × 3 senaryo × 5 seed = 120 run
-```
+**Aşama 2 — Parametre Duyarlılığı (96 deney):** `window ∈ {3,4,5,6} × alphabet ∈ {3,4,5,6} × 2 veri × 3 seed`
 
-- **Sabit parametreler:** window=4, alphabet=3
-- **Senaryolar:** `original` · `noise` (σ=0.10×train_std) · `unseen` (sözlük-dışı pattern oranı)
-- **Seed'ler:** `[42, 123, 2026, 7, 999]`
-
-### Aşama 2 — Parametre Duyarlılığı (96 deney)
-
-```
-window ∈ {3,4,5,6} × alphabet ∈ {3,4,5,6} × 2 veri × 3 seed = 96 run (yalnız otomata)
-```
-
-Tüm deneyler Colab T4 GPU'da `notebooks/run_experiments.ipynb` ile koşuldu. `run_single` **resume mantığı** sayesinde oturum kopsa kaldığı yerden devam eder.
+Tüm deneyler Colab T4 GPU'da `notebooks/run_experiments.ipynb` ile koşuldu.
 
 ---
 
@@ -172,7 +176,7 @@ Tüm deneyler Colab T4 GPU'da `notebooks/run_experiments.ipynb` ile koşuldu. `r
 | 🧠 1D-CNN | 0.817 ± .009 | 0.814 ± .007 | 0.000 | 0.000 |
 | 🧠 GRU | 0.840 ± .014 | 0.838 ± .013 | 0.012 ± .026 | 0.012 ± .026 |
 
-> **Accuracy yanıltıcıdır.** BATADAL'da DL modellerinin accuracy'si %85–89 fakat F1≈0 — çünkü "hep normal" diyerek %95 normal veriyle yüksek accuracy alıp hiçbir saldırıyı yakalamıyorlar (recall=0). Dengesiz veride doğru ölçüt **F1 ve PR eğrisidir**.
+> **Accuracy yanıltıcıdır.** BATADAL'da DL modellerinin accuracy'si %85–89 fakat F1≈0 — "hep normal" diyerek hiçbir saldırıyı yakalamıyorlar. Dengesiz veride doğru ölçüt **F1 ve PR eğrisidir**.
 
 ### İstatistiksel Anlamlılık — McNemar (BATADAL test seti)
 
@@ -182,11 +186,7 @@ Tüm deneyler Colab T4 GPU'da `notebooks/run_experiments.ipynb` ile koşuldu. `r
 | Automata vs 1D-CNN | 137 | 27 | **6.4 × 10⁻¹⁹** |
 | Automata vs GRU | 133 | 39 | **3.3 × 10⁻¹³** |
 
-Otomata, BATADAL test setinde her üç DL modelinden **istatistiksel olarak anlamlı biçimde üstün**.
-
-> Wilcoxon (seed boyunca F1) n=5 ile matematiksel olarak p<0.05'e ulaşamaz (min iki-yönlü p=0.0625). Anlamlılığı yüzlerce örnek üzerinden çalışan McNemar taşır.
-
-### Confusion Matrix Örnekleri
+### Görsel Sonuçlar
 
 <div align="center">
 <img src="results/figures/confusion_skab_lstm_original.png" width="32%" alt="SKAB LSTM">
@@ -195,34 +195,24 @@ Otomata, BATADAL test setinde her üç DL modelinden **istatistiksel olarak anla
 <br/><sub>Soldan: SKAB-LSTM (güçlü) · SKAB-Automata (düşük recall) · BATADAL-Automata (en iyi DL baseline)</sub>
 </div>
 
-### Gürültü Etkisi
-
-DL modellerinin SKAB F1'i gürültüyle yalnızca ~0.005–0.007 düştü (LSTM: 0.832→0.825). Otomata da kararlı kaldı (0.122→0.118). **Her iki paradigma da σ=0.10 Gaussian gürültüye dayanıklı.**
-
-### Görülmemiş (Unseen) Senaryo
-
-Doğal unseen oranı düşük: BATADAL **%0.6**, SKAB **%0**. Küçük alfabe/pencere ile 3⁴=81 pattern uzayı test desenlerini büyük ölçüde kapsıyor; bu nedenle `original` ve `unseen` senaryoları benzer sonuç verdi.
-
-### PR ve ROC Eğrileri (Automata)
-
 <div align="center">
 <img src="results/figures/pr_skab_automata_original.png" width="40%" alt="PR SKAB">
 <img src="results/figures/pr_batadal_automata_original.png" width="40%" alt="PR BATADAL">
-<br/><sub>Precision-Recall eğrileri: SKAB (sol) ve BATADAL (sağ). Sınıf dengesizliğinde PR, ROC'tan daha bilgilendirici.</sub>
+<br/><sub>Precision-Recall eğrileri: SKAB (sol) ve BATADAL (sağ).</sub>
 </div>
 
-### Parametre Duyarlılığı (Otomata)
+### Parametre Duyarlılığı
 
 <div align="center">
 <img src="results/figures/sweep_f1_skab.png" width="46%" alt="SKAB F1 heatmap">
 <img src="results/figures/sweep_f1_batadal.png" width="46%" alt="BATADAL F1 heatmap">
-<br/><sub>window × alphabet → F1 heatmap. SKAB: büyük pencere+alfabe belirgin biçimde iyileştirir (en iyi w6/a6=<b>0.294</b>). BATADAL: kazanç sınırlı (en iyi w6/a3=<b>0.166</b>).</sub>
+<br/><sub>window × alphabet → F1. SKAB: en iyi w6/a6=<b>0.294</b>. BATADAL: en iyi w6/a3=<b>0.166</b>.</sub>
 </div>
 
 <div align="center">
 <img src="results/figures/sweep_state_count_skab.png" width="46%" alt="state sayısı">
 <img src="results/figures/sweep_transition_density_skab.png" width="46%" alt="geçiş yoğunluğu">
-<br/><sub>window/alphabet büyüdükçe state sayısı hızla artar, geçiş yoğunluğu düşer → açıklanabilirlik ile çözünürlük arasında takas.</sub>
+<br/><sub>window/alphabet büyüdükçe state sayısı artar, geçiş yoğunluğu düşer → açıklanabilirlik ile çözünürlük arasında takas.</sub>
 </div>
 
 ---
@@ -231,106 +221,112 @@ Doğal unseen oranı düşük: BATADAL **%0.6**, SKAB **%0**. Küçük alfabe/pe
 
 ### Neden BATADAL'da DL F1≈0?
 
-Bu soruyu **model-agnostik olarak** (`scripts/investigate_batadal.py`, RandomForest) araştırdık:
+`scripts/investigate_batadal.py` ile model-agnostik araştırma (RandomForest):
 
 | Test | F1 | Yorum |
 |---|:---:|---|
-| RandomForest train→test | **0.000** | DL'e özgü değil → pipeline hatası değil |
-| RandomForest test-içi 5-fold CV | **0.825** | Sinyal var, veri rastgele değil |
-| Train/test saldırı imzası cosine | **≈ 0** | Farklı saldırı tipleri (dik/ilişkisiz) |
+| RF train→test | **0.000** | DL'e özgü değil → kod hatası değil |
+| RF test-içi 5-fold CV | **0.825** | Sinyal var, veri rastgele değil |
+| Train/test imza cosine | **≈ 0** | Farklı saldırı tipleri (zero-day) |
 
-**Sonuç:** BATADAL kasıtlı bir **zero-day benchmark**'ıdır — train ve test dönemlerindeki saldırılar farklı sistemi hedefler. Supervised DL öğrendiği imzaları ezberler, görülmemiş türe genelleyemez. Otomata ise saldırı imzası öğrenmez; *normal davranışı* modeller ve her sapmayı işaretler — yeni saldırı türlerine de dayanır.
+BATADAL kasıtlı bir **zero-day benchmark**'ıdır. Supervised DL öğrendiği imzaları ezberler; görülmemiş türe genelleyemez. Otomata ise *normal davranışı* modeller ve her sapmayı işaretler.
 
-### Paradigma Karşılaştırması
+### Paradigma Özeti
 
 | | 🧠 Derin Öğrenme | 🔬 Otomata |
 |---|---|---|
-| Durağan/dengeli veri (SKAB) | ✅ güçlü (F1 ~0.83) | zayıf (~0.12) |
-| Non-stationary/zero-day (BATADAL) | ❌ çöküyor (~0) | ✅ dayanıklı (~0.14) |
+| Durağan/dengeli (SKAB) | ✅ güçlü (F1 ~0.83) | zayıf (~0.12) |
+| Zero-day/dengesiz (BATADAL) | ❌ çöküyor (~0) | ✅ dayanıklı (~0.14) |
 | Gürültü dayanıklılığı | ✅ | ✅ |
-| Açıklanabilirlik | ❌ kara kutu | ✅ adım adım gerekçe |
-| Hesaplama maliyeti | ⚠️ GPU gerekir | ✅ CPU yeterli |
-
-**Tek bir kazanan yok.** Problem bağlamı seçimi belirler: durağan ve dengeli veride DL üstün; non-stationary ve zero-day anomali tespitinde normal-modelleyen otomata daha dayanıklı ve açıklanabilir.
+| Açıklanabilirlik | ❌ | ✅ |
+| Hesaplama | GPU gerekir | CPU yeterli |
 
 ---
 
 ## 📐 Tasarım Kararları
 
-PDF'de yoruma açık bırakılan noktalarda aldığımız kararlar (tam gerekçeler: [`docs/DECISIONS.md`](docs/DECISIONS.md)):
+Tam gerekçeler: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 
-| # | Karar Noktası | Seçim | Gerekçe |
-|---|---|---|---|
-| 1 | Veri seti | SKAB + BATADAL | Ana PDF Bölüm III birebir |
-| 2 | BATADAL etiket | `ATT_FLAG` | Resmi etiket; loader fail-fast doğrular |
-| 3 | Otomata granülaritesi | window→sample broadcast | DL ile aynı uzunluk → McNemar uyumu |
-| 4 | Anomaly eşiği | train path-prob 5. percentile | Parametre-bağımsız, data-driven |
-| 5 | Unseen senaryosu | doğal unseen rate | PDF Bölüm VI.A; sentetik opsiyonel |
-| 6 | BATADAL supervised | evet (train'de saldırı var) | *(transfer olmuyor — bkz. tartışma)* |
-| 7 | GRU | eklendi | PDF "en az iki" → karşılandı, bonus |
-| 8 | Noise σ | 0.10 default | PDF belirsiz; {0.05, 0.20} ek analiz |
-| 9 | PCA | otomata=PC1, DL=tüm sensörler | Paradigma farkını bilinçli gösterir |
-| + | DL class weighting | `balanced` | Dengesizliği metodolojik olarak ele alır; BATADAL'ı kurtarmadı (genelleme kısıtı) |
+| # | Karar | Seçim |
+|---|---|---|
+| 1 | Veri seti | SKAB + BATADAL (ana PDF Bölüm III) |
+| 2 | BATADAL etiket | `ATT_FLAG` (resmi; fail-fast doğrulama) |
+| 3 | Otomata granülaritesi | window→sample broadcast (McNemar uyumu) |
+| 4 | Anomaly eşiği | train 5. percentile (parametre-bağımsız) |
+| 5 | Unseen | doğal unseen rate (PDF Bölüm VI.A) |
+| 6 | BATADAL supervised | train'de saldırı var → supervised |
+| 7 | GRU | bonus 3. model |
+| 8 | Noise σ | 0.10 default + {0.05, 0.20} duyarlılık |
+| 9 | PCA | otomata=PC1, DL=tüm sensörler |
+| + | Class weighting | `balanced` (dengesizliği ele aldık; yine de BATADAL'ı kurtarmadı) |
 
 ---
 
-## 🚧 Sınırlılıklar ve Gelecek Çalışma
+## 🚧 Sınırlılıklar
 
-- **Otomata PC1 kısıtı:** BATADAL'da PC1 varyansın %20.3'ünü taşıyor — bilgi kaybı riski. Çok bileşenli sembolik otomata denenebilir.
-- **BATADAL'ın adil DL rakibi:** Problem aslında semi-supervised novelty detection. Supervised DL yerine **autoencoder (reconstruction-error)** daha adil bir karşılaştırma olurdu.
-- **Wilcoxon gücü:** n=5 seed, SKAB için fold F1'lerinin çokluğuna rağmen BATADAL'da yeterli güç sağlamıyor; daha fazla seed ile test anlamlılığı artırılabilir.
+- **PC1 bilgi kaybı:** BATADAL'da %20.3 varyans — çok bileşenli otomata denenebilir.
+- **Adil DL rakibi:** BATADAL semi-supervised; autoencoder reconstruction-error daha adil olurdu.
+- **Wilcoxon gücü:** n=5 seed ile p<0.05 matematiksel olarak imkânsız (min=0.0625).
 
 ---
 
 ## 🚀 Kurulum
 
 ```bash
-# 1. Ortam
+# Ortam
 conda env create -f environment.yml && conda activate yazlab2
-# ya da
-pip install -r requirements.txt
 
-# 2. Veri (SHA256 doğrulamalı)
+# Veri
 python scripts/download_data.py download
 
-# 3. Testler
+# Testler
 pytest -q   # 131 passed
-```
 
-## ▶️ Çalıştırma
-
-```bash
-# Tek deney (Hydra)
+# Tek deney
 python -m src.experiments.run_single model=automata data=skab seed=42
-
-# Tam baseline matrisi → notebooks/run_experiments.ipynb  (Colab T4 önerilir)
 
 # Parametre sweep
 python scripts/run_param_sweep.py
 
-# BATADAL genelleme araştırması
+# BATADAL araştırması
 python scripts/investigate_batadal.py
 ```
 
-## 📁 Proje Yapısı
+### Proje Yapısı
 
 ```
 src/
-├── data/            # loader · split · preprocessing · noise · unseen-synth
-├── models/          # BaseModel · LSTM · 1D-CNN · GRU · dl_trainer
-├── automata/        # PAA · SAX · pattern_extractor · transition_matrix · classifier
-├── explainability/  # decision_trace · confidence · visualizer
-├── evaluation/      # metrics · statistical_tests · plots · reporters
-└── experiments/     # run_single · run_matrix · baseline · param_sweep
-config/              # Hydra (tüm parametreler burada — hard-coded yasak)
-tests/               # 131 test (TDD: önce test, sonra kod)
-results/             # tablolar · figürler (commit'lenir)
-notebooks/           # EDA · Colab deney tetikleyici
-scripts/             # veri indirme · sanity · araştırma
+├── data/            loader · split · preprocessing · noise
+├── models/          BaseModel · LSTM · 1D-CNN · GRU · trainer
+├── automata/        PAA · SAX · pattern · transition · classifier
+├── explainability/  decision_trace · confidence · visualizer
+├── evaluation/      metrics · statistical_tests · plots · reporters
+└── experiments/     run_single · run_matrix · baseline · param_sweep
+config/   Hydra (tüm parametreler — hard-coded yasak)
+tests/    131 test (TDD: önce test, sonra kod)
+results/  tablolar · figürler (commit'lenir)
 ```
 
 ---
 
+## 👥 Yazarlar
+
 <div align="center">
+
+| <img src="https://github.com/Sayicon.png" width="80" height="80" style="border-radius:50%"> | <img src="https://github.com/efesu.png" width="80" height="80" style="border-radius:50%"> |
+|:---:|:---:|
+| **Kerem Çekici** | **Efesu** |
+| [![GitHub](https://img.shields.io/badge/GitHub-Sayicon-181717?logo=github)](https://github.com/Sayicon) | [![GitHub](https://img.shields.io/badge/GitHub-efesu-181717?logo=github)](https://github.com/efesu) |
+| FAZ 0 · 2 · 4 · 6 · 8 | FAZ 1 · 3 · 5 · 7 |
+
+</div>
+
+---
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2c5364,50:203a43,100:0f2027&height=120&section=footer" width="100%" alt="footer" />
+
 <sub>Kocaeli Üniversitesi · BSM YazLab II · Proje 2 · TDD · 131 test ✅</sub>
+
 </div>
