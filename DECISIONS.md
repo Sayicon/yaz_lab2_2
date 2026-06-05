@@ -108,3 +108,20 @@ Gerçek BATADAL dağıtımında virgülden sonra boşluk var (` L_T1`, ` 1.1`) v
 adlarında baştaki boşluk bulunuyor. Loader `skipinitialspace=true` (config) + sütun
 adı strip ile bunu temizler. Bu sorun TDD ile (`test_batadal_no_nan_in_sensors_after_ffill`)
 yakalandı.
+
+### Otomata parametre duyarlılığı bulgusu (2026-06-06)
+
+`scripts/run_param_sweep.py` ile window ∈ {3,4,5,6} × alphabet ∈ {3,4,5,6} (16 kombinasyon)
+× 2 veri seti × 3 seed koşuldu (`results/tables/param_sweep_full.csv` + heatmap'ler).
+Gözlemler:
+
+- **window × alphabet ↑ → state sayısı (sözlük |V|) hızla büyür** (BATADAL: 27 → 158+;
+  SKAB: yüzlerce → ~3885). Buna karşılık **transition density (gözlenen/|V|²) düşer**
+  (geçişler seyrekleşir) — büyük sözlükte çoğu geçiş tek sefer görülür.
+- **En iyi F1'ler büyük window/alphabet'te** (SKAB w=6,a=6 → F1≈0.29; BATADAL w=6,a=3 →
+  F1≈0.17). Daha ince sembolizasyon ayrımı artırıyor; ama sözlük büyüdükçe unseen
+  riski ve seyreklik artar (bias-variance dengesi). Otomata mutlak F1'leri düşük kalıyor
+  (1D PC1 kısıtı + BATADAL genelleme sorunu — yukarıdaki maddeler).
+- Baseline (Aşama 1) sabit window=4, alphabet=3 makul bir orta nokta; sweep bunu
+  bağlamlandırır. README'ye heatmap'ler + "parametre büyüdükçe ayrım↑ ama seyreklik↑"
+  yorumu girer. State diagram örneği `results/figures/state_diagram_best.png`.

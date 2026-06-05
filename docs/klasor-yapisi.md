@@ -120,11 +120,14 @@ yaz_lab2_proje2/
 │   ├── evaluation/
 │   │   ├── metrics.py                 # accuracy, precision, recall, f1
 │   │   ├── statistical_tests.py       # Wilcoxon, McNemar
+│   │   ├── plots.py                   # confusion / PR / ROC çizimleri
 │   │   └── reporters.py               # CSV/JSON output, tablo formatı
 │   │
 │   └── experiments/
 │       ├── run_single.py              # tek deney (1 model, 1 seed, 1 senaryo)
-│       └── run_matrix.py              # tüm matris (Hydra multirun)
+│       ├── run_matrix.py              # tüm matris (Hydra multirun)
+│       ├── baseline.py                # Aşama 1 baseline analiz sürücüsü (tablolar + testler)
+│       └── param_sweep.py             # Aşama 2 otomata window×alphabet sweep + heatmap
 │
 ├── tests/                             # pytest — ÖNCE YAZILIR (TDD)
 │   ├── test_environment.py
