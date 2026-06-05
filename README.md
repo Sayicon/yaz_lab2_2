@@ -82,7 +82,7 @@ Veri repoya **dahil değil** (`.gitignore → data/`), tek komutla indirilir (SH
 python scripts/download_data.py download
 ```
 
-> **EDA bulgusu:** BATADAL'da PC1 varyansın yalnızca **%20.3**'ünü açıklıyor. Otomata tek boyutla çalıştığından bu bir bilgi kaybı riskidir (bkz. `docs/DECISIONS.md` #9).
+> **EDA bulgusu:** BATADAL'da PC1 varyansın yalnızca **%20.3**'ünü açıklıyor. Otomata tek boyutla çalıştığından bu bir bilgi kaybı riskidir.
 
 <div align="center">
 <img src="results/figures/eda_batadal_attflag_timeline.png" width="80%" alt="BATADAL saldırı zaman çizelgesi">
@@ -244,8 +244,6 @@ BATADAL kasıtlı bir **zero-day benchmark**'ıdır. Supervised DL öğrendiği 
 ---
 
 ## 📐 Tasarım Kararları
-
-Tam gerekçeler: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 
 | # | Karar | Seçim |
 |---|---|---|
