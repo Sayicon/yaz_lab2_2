@@ -1,6 +1,6 @@
 # Yorum Kararları (PDF'de açık olmayan, bizim tasarım seçimimiz)
 
-> **⚠️ SENKRON KURALI:** Bu dosya `AGENTS.md`'den ayrılmıştır. Bir yorum kararı değişir veya yeni bir karar eklenirse **önce bu dosyayı aç ve güncelle**, ayrıca `DECISIONS.md`'ye işle; AGENTS.md yalnızca buraya işaret eder.
+> **⚠️ SENKRON KURALI:** Bu dosya `AGENTS.md`'den ayrılmıştır. Bir yorum kararı değişir veya yeni bir karar eklenirse **önce bu dosyayı aç ve güncelle**, ayrıca `docs/DECISIONS.md`'ye işle; AGENTS.md yalnızca buraya işaret eder.
 
 > **Not:** Hocaya soru sorma kanalı yok. Bu kararlar PDF'nin açıkça çözmediği noktalarda **bizim akademik yorumumuzdur**. Her birinin gerekçesi sunumda savunulabilir olmalı; README'de açıkça belirtilir.
 

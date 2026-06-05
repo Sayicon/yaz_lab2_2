@@ -4,7 +4,7 @@ Soru: BATADAL'da modeller (DL ve RF) F1=0 veriyor. Bu bir pipeline bug'ı mı, v
 mi rastgele, yoksa gerçek bir genelleme sınırı mı?
 
 Yöntem (model-agnostik kanıt): RandomForest ile sample-level ayrılabilirlik testleri +
-train/test saldırı imzası karşılaştırması. Sonuç (bkz. DECISIONS.md / HATA-006):
+train/test saldırı imzası karşılaştırması. Sonuç (bkz. docs/DECISIONS.md / HATA-006):
   - train->test F1≈0  ama  test-içi 5-fold CV F1≈0.82 → sinyal VAR, transfer YOK.
   - train-saldırı vs test-saldırı cosine ≈ 0 → farklı saldırı tipleri (zero-day doğası).
 Yani bug yok; supervised model train'de görmediği saldırı tipine genelleyemiyor.

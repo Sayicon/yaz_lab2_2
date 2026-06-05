@@ -34,7 +34,7 @@
   - BATADAL: `ATT_FLAG` zaman ekseninde dağılım grafiği → eğitim setinde anomali kalıyor mu? (Risk #8)
   - BATADAL: tüm sensörlerde PCA fit → PC1'in cumulative explained variance ratio'sunu yazdır (Risk #6). Eğer PC1 < %25 → README'ye sınırlılık notu girer.
   - Çıktı: `results/figures/eda_batadal_attflag_timeline.png`, `results/tables/eda_summary.csv`.
-- [ ] `DECISIONS.md` oluştur: yukarıdaki "Yorum Kararları" tablosunu buraya kopyala. Bu dosya sunum savunması için her zaman elde olacak; yeni karar gerekirse buraya eklenir.
+- [ ] `docs/DECISIONS.md` oluştur: yukarıdaki "Yorum Kararları" tablosunu buraya kopyala. Bu dosya sunum savunması için her zaman elde olacak; yeni karar gerekirse buraya eklenir.
 - [ ] Testleri çalıştır → `test-logs/faz-0.txt` olarak kaydet ve commit'le.
 - [ ] **AGENTS.md'yi güncelle.**
 - [ ] **Faz sonu akışı** (bkz. *Commit & Faz Akışı*): kullanıcıya sor → onay sonrası doğal mesajla commit (AI/faz izi yok) → tamamlanan adımları özetle kısalt → `📌 Commit: \`<hash>\` · v<N>` notunu ekle → sade anlatımı bu dosyaya yaz.
@@ -100,7 +100,7 @@ kapsayacak şekilde sıkılaştırdık.
 ### B — Uygulama
 - [ ] `src/data/skab_loader.py`: valve1 + valve2 klasörlerini concat, `source_group`/`source_file` ekle, sensör sütunlarını ayır, NaN sanity check.
 - [ ] `src/data/batadal_loader.py`: Training Dataset 2 oku, etiket sütununu tespit et (büyük olasılıkla `ATT_FLAG`, README'ye not düş), zaman sıralı, NaN ffill.
-- [ ] **BATADAL supervised/unsupervised kararı:** Faz 0 EDA çıktısına bak. Eğer eğitim split'inde anomali kalmıyorsa → unsupervised branch'i hazırla (autoencoder-tabanlı, ayrı `src/models/autoencoder.py` placeholder + `DECISIONS.md`'ye karar olarak yazılır). Kalıyorsa supervised devam.
+- [ ] **BATADAL supervised/unsupervised kararı:** Faz 0 EDA çıktısına bak. Eğer eğitim split'inde anomali kalmıyorsa → unsupervised branch'i hazırla (autoencoder-tabanlı, ayrı `src/models/autoencoder.py` placeholder + `docs/DECISIONS.md`'ye karar olarak yazılır). Kalıyorsa supervised devam.
 - [ ] `src/data/preprocessing.py`: `Normalizer` ve `PCAReducer` sınıfları — `fit(train)`, `transform(X)` interface'i.
 - [ ] `src/data/splits.py`: `skab_stratified_groupkfold(n_splits=5)` (fallback `GroupKFold`), `batadal_temporal_split(0.6, 0.2, 0.2)`, `windowed_view(X, source_file, window_size)` — dosya sınırını saygılı.
 - [ ] `src/data/noise.py`: `add_gaussian_noise(X, sigma_ratio, train_std)` — config'ten sigma_ratio.
@@ -519,7 +519,7 @@ ayarın otomatasının **state diyagramını** (desenler arası geçiş haritas�
 **Öğrendiklerimiz:** Pencere ve alfabe büyüdükçe model daha çok desen öğreniyor (state
 sayısı artıyor) ama geçişler seyrekleşiyor. En iyi skorlar büyük ayarlarda çıktı, ama
 otomatanın genel skoru yine de düşük kaldı (daha önce not ettiğimiz tek-sinyal kısıtı ve
-BATADAL'ın genelleme zorluğu yüzünden). Bu yorumları README için DECISIONS.md'ye yazdık.
+BATADAL'ın genelleme zorluğu yüzünden). Bu yorumları README için docs/DECISIONS.md'ye yazdık.
 
 Önce 1 testi (kombinasyon sayısı 16 mı?) yazıp commit ettik, sonra sweep kodunu yazıp
 gerçek veriyle koşturduk. Bu fazda **hata çıkmadı**. **Toplam 131 test geçti, 1'i (GPU)

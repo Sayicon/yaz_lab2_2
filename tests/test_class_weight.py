@@ -3,7 +3,7 @@
 BATADAL (%5 anomali) gibi aşırı dengesiz veride düz CrossEntropy modeli "hep normal"
 diyerek çöküyordu (F1=0). `balanced` sınıf ağırlığı (sklearn formülü) pozitif sınıfa
 daha çok ağırlık verir; `class_weight` config'ten gelir (hard-code yok).
-Bkz. docs/kritik-tasarim-kararlari.md, DECISIONS.md, HATA-006.
+Bkz. docs/kritik-tasarim-kararlari.md, docs/DECISIONS.md, HATA-006.
 """
 import numpy as np
 from sklearn.utils.class_weight import compute_class_weight

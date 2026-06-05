@@ -69,7 +69,7 @@ Veri repoya **dahil değil** (`.gitignore → data/`), tek komutla indirilir (SH
 python scripts/download_data.py download
 ```
 
-> **EDA bulgusu:** BATADAL'da PC1 varyansın yalnızca **%20.3**'ünü açıklıyor. Otomata tek boyutla çalıştığından bu bir bilgi kaybı riskidir; sonuçlar bu kısıt göz önünde yorumlanmalıdır (bkz. `DECISIONS.md` #9).
+> **EDA bulgusu:** BATADAL'da PC1 varyansın yalnızca **%20.3**'ünü açıklıyor. Otomata tek boyutla çalıştığından bu bir bilgi kaybı riskidir; sonuçlar bu kısıt göz önünde yorumlanmalıdır (bkz. `docs/DECISIONS.md` #9).
 
 <div align="center">
 <img src="results/figures/eda_batadal_attflag_timeline.png" width="80%" alt="BATADAL saldırı zaman çizelgesi">
@@ -257,7 +257,7 @@ Bu soruyu **model-agnostik olarak** (`scripts/investigate_batadal.py`, RandomFor
 
 ## 📐 Tasarım Kararları
 
-PDF'de yoruma açık bırakılan noktalarda aldığımız kararlar (tam gerekçeler: [`DECISIONS.md`](DECISIONS.md)):
+PDF'de yoruma açık bırakılan noktalarda aldığımız kararlar (tam gerekçeler: [`docs/DECISIONS.md`](docs/DECISIONS.md)):
 
 | # | Karar Noktası | Seçim | Gerekçe |
 |---|---|---|---|

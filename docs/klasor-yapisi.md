@@ -11,7 +11,7 @@ yaz_lab2_proje2/
 ├── AGENTS.md                          # tek source of truth
 ├── README.md
 ├── LICENSE
-├── DECISIONS.md                       # tasarım kararları (sunum savunması)
+├── docs/DECISIONS.md                       # tasarım kararları (sunum savunması)
 ├── .gitignore
 ├── environment.yml                    # conda env
 ├── requirements.txt                   # pip fallback (Colab)

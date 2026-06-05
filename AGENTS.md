@@ -99,9 +99,9 @@ Tam liste ayrı dosyada: **[docs/mimari-ilkeleri.md](docs/mimari-ilkeleri.md)**.
 
 ### Kritik Tasarım Kararları (Risk Analizi Sonrası)
 
-Risk analizi sonrası alınan, PDF'de açıkça yazmayan ama uygulama tutarlılığı için zorunlu kararların tam listesi ve gerekçeleri ayrı dosyada: **[docs/kritik-tasarim-kararlari.md](docs/kritik-tasarim-kararlari.md)** (ayrıca `DECISIONS.md`). Kapsadığı konular: karar granülaritesi (window→sample broadcast), anomaly threshold (5. percentile), log-space path probability, Laplace smoothing, window `source_file` sınırı, StratifiedGroupKFold, unseen senaryosu, BATADAL supervised/unsupervised fallback, noise injection, SAX numerosity reduction, Levenshtein tie-break.
+Risk analizi sonrası alınan, PDF'de açıkça yazmayan ama uygulama tutarlılığı için zorunlu kararların tam listesi ve gerekçeleri ayrı dosyada: **[docs/kritik-tasarim-kararlari.md](docs/kritik-tasarim-kararlari.md)** (ayrıca `docs/DECISIONS.md`). Kapsadığı konular: karar granülaritesi (window→sample broadcast), anomaly threshold (5. percentile), log-space path probability, Laplace smoothing, window `source_file` sınırı, StratifiedGroupKFold, unseen senaryosu, BATADAL supervised/unsupervised fallback, noise injection, SAX numerosity reduction, Levenshtein tie-break.
 
-> Bu kararlardan birini değiştirir veya yeni karar eklersen **önce [docs/kritik-tasarim-kararlari.md](docs/kritik-tasarim-kararlari.md)'yi aç ve güncelle**, gerekçeyi `DECISIONS.md`'ye işle.
+> Bu kararlardan birini değiştirir veya yeni karar eklersen **önce [docs/kritik-tasarim-kararlari.md](docs/kritik-tasarim-kararlari.md)'yi aç ve güncelle**, gerekçeyi `docs/DECISIONS.md`'ye işle.
 
 ---
 
@@ -112,7 +112,7 @@ Risk analizi sonrası alınan, PDF'de açıkça yazmayan ama uygulama tutarlıl�
 - **Test logları:** Her fazın B kısmı bittiğinde `pytest -v` çıktısı `test-logs/faz-N.txt`'ye kaydedilip commit'lenir.
 - **Hata kaydı (ZORUNLU):** Geliştirme sırasında bir hata çıktığında (test fail, runtime error, veri/format sorunu, ortam engeli) **o anda** [docs/hata-kayitlari.md](docs/hata-kayitlari.md)'ye şablonlu bir kayıt eklenir (HATA-NNN). Çözülünce **Durum** güncellenir, kayıt silinmez. Bu kayıtlar raporun "karşılaşılan sorunlar / lessons learned" bölümünü besler.
 - Rapor README.md olarak GitHub'da Markdown + Mermaid ile yazılır (FAZ 8'de toplu).
-- Yorum gerektiren tasarım kararları `DECISIONS.md`'de gerekçeleriyle saklanır (sunum savunması için).
+- Yorum gerektiren tasarım kararları `docs/DECISIONS.md`'de gerekçeleriyle saklanır (sunum savunması için).
 - İletişim dili: Kullanıcıya bir iş tamamlandığında **sade, herkesin anlayacağı bir dille** açıklama yapılır (bkz. Commit & Faz Akışı, madde 5).
 
 ### Commit & Faz Akışı (ZORUNLU)
@@ -154,7 +154,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 ### FAZ 0 — Proje İskeleti & Veri Seti Doğrulama ✅
 **Sorumlu: Kerem** · *(tam adım listesi: [docs/faz-yedekleri.md](docs/faz-yedekleri.md))*
 
-**Yapıldı:** `src/` paket ağacı + `config/` Hydra grupları (data/model/experiment/device) + `environment.yml`/`requirements.txt`/`pyproject.toml`. Ortam ve veri-yolu testleri (`test_environment.py`, `test_data_paths.py`) → **18 passed, 1 skipped** (CUDA, CPU ortamı), log `test-logs/faz-0.txt`. `scripts/download_data.py` ile SKAB (20 CSV) + BATADAL TD2 indirildi + SHA256 doğrulama. `scripts/hydra_sanity.py` Hydra compose+override doğruladı. EDA notebook çalıştırıldı → `results/tables/eda_summary.csv` + `eda_skab_per_file.csv` + `results/figures/eda_batadal_attflag_timeline.png`. `DECISIONS.md` oluşturuldu.
+**Yapıldı:** `src/` paket ağacı + `config/` Hydra grupları (data/model/experiment/device) + `environment.yml`/`requirements.txt`/`pyproject.toml`. Ortam ve veri-yolu testleri (`test_environment.py`, `test_data_paths.py`) → **18 passed, 1 skipped** (CUDA, CPU ortamı), log `test-logs/faz-0.txt`. `scripts/download_data.py` ile SKAB (20 CSV) + BATADAL TD2 indirildi + SHA256 doğrulama. `scripts/hydra_sanity.py` Hydra compose+override doğruladı. EDA notebook çalıştırıldı → `results/tables/eda_summary.csv` + `eda_skab_per_file.csv` + `results/figures/eda_batadal_attflag_timeline.png`. `docs/DECISIONS.md` oluşturuldu.
 
 **EDA kararları:** BATADAL **supervised fizibıl** (219 saldırı satırı ~%5.2; `ATT_FLAG=-999`→normal). BATADAL **PC1=%20.3 < %25** → README sınırlılık notu (Risk #6). SKAB anomaly oranı dosya başına %31–40, NaN/Inf yok → StratifiedGroupKFold uygun.
 
@@ -169,9 +169,9 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 **Yapıldı:** `src/data/` katmanı kuruldu. `skab_loader.py` (valve1+valve2 concat, `source_group`/`source_file` metadata, NaN/Inf temizliği), `batadal_loader.py` (Training Dataset 2, `ATT_FLAG`→binary, sütun adı strip), `preprocessing.py` (`Normalizer`+`PCAReducer` yalnız train-fit, `apply_nan_policy`), `splits.py` (`StratifiedGroupKFold`/`GroupKFold` fallback, temporal %60/20/20, `windowed_view` — `source_file` sınırına saygılı), `noise.py` (Gaussian, normalize sonrası, seed'li). Ortak `LoadedDataset` konteyneri (`dataset.py`). Config'e `sep`/`attack_value`/`skipinitialspace` eklendi. Test: **42 passed, 1 skipped** (CUDA), log `test-logs/faz-1.txt`.
 
-**BATADAL supervised kararı kesinleşti:** Gerçek veride zaman sıralı train split'inde **102 saldırı** (toplam 219, %5.24) → supervised yol geçerli, autoencoder fallback'e **gerek yok** (`src/models/autoencoder.py` oluşturulmadı; bkz. `DECISIONS.md`). `ATT_FLAG`: `1→1` (saldırı), `-999→0` (etiketsiz=normal), `attack_value` config'ten.
+**BATADAL supervised kararı kesinleşti:** Gerçek veride zaman sıralı train split'inde **102 saldırı** (toplam 219, %5.24) → supervised yol geçerli, autoencoder fallback'e **gerek yok** (`src/models/autoencoder.py` oluşturulmadı; bkz. `docs/DECISIONS.md`). `ATT_FLAG`: `1→1` (saldırı), `-999→0` (etiketsiz=normal), `attack_value` config'ten.
 
-**Not:** TDD bir gerçek bug yakaladı — BATADAL CSV'de virgül sonrası boşluk (` 1.1`, ` `) string olarak okunup sayıya çevrilemiyordu; loader `skipinitialspace` ile temizliyor (`DECISIONS.md`).
+**Not:** TDD bir gerçek bug yakaladı — BATADAL CSV'de virgül sonrası boşluk (` 1.1`, ` `) string olarak okunup sayıya çevrilemiyordu; loader `skipinitialspace` ile temizliyor (`docs/DECISIONS.md`).
 
 📌 Commit: `7b877ca` · v3 (testler) — `d617a8d` · v4 (loader/preprocessing/splits/noise)
 
@@ -226,7 +226,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 **Sonuçlar (F1 mean):** SKAB — DL güçlü (lstm 0.83, gru 0.84, cnn1d 0.82), automata 0.12. BATADAL — **automata 0.14, DL ≈ 0** (cnn1d 0.0, lstm 0.0, gru 0.01). McNemar (BATADAL): automata vs her DL **p<1e-12** → automata anlamlı üstün. Wilcoxon n=5 seed'de underpowered (min p=0.0625) → anlamlılık McNemar'dan. Doğal unseen rate: BATADAL %0.6, SKAB %0.
 
-**Ana bulgu (DECISIONS.md / HATA-006, `scripts/investigate_batadal.py`):** BATADAL'da DL F1≈0 bug değil — RandomForest de train→test F1=0 verir ama test-içi CV F1=0.82 (sinyal var). Train/test saldırıları farklı tip (imza cosine≈0); supervised DL yeni saldırıya genelleyemez, otomata normal-modelleyip yakalar. Non-stationary/zero-day senaryosunda yorumlanabilir otomatanın dayanıklılık avantajı. (BATADAL'ın adil DL rakibi aslında autoencoder/semi-supervised olurdu — gelecek çalışma.)
+**Ana bulgu (docs/DECISIONS.md / HATA-006, `scripts/investigate_batadal.py`):** BATADAL'da DL F1≈0 bug değil — RandomForest de train→test F1=0 verir ama test-içi CV F1=0.82 (sinyal var). Train/test saldırıları farklı tip (imza cosine≈0); supervised DL yeni saldırıya genelleyemez, otomata normal-modelleyip yakalar. Non-stationary/zero-day senaryosunda yorumlanabilir otomatanın dayanıklılık avantajı. (BATADAL'ın adil DL rakibi aslında autoencoder/semi-supervised olurdu — gelecek çalışma.)
 
 📌 Commit: `3e7a757` · v13 (testler) — `85451e5` · v14 (analiz) — `0dd9ca5` · v15 (Colab full run sonuçları)
 
@@ -237,7 +237,7 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 **Yapıldı:** `src/experiments/param_sweep.py` (`sweep_combinations`, `fit_automata_combo`, `run_param_combo`, `run_sweep`, `aggregate_sweep`, `plot_sweep_heatmap`, `write_sweep_outputs`) — veri/split/ön-işleme `run_single` yardımcılarıyla paylaşılır. `scripts/run_param_sweep.py` ile gerçek koşu: window∈{3,4,5,6}×alphabet∈{3,4,5,6} × 2 veri × 3 seed (SKAB→3 fold, BATADAL→tek split). Her kombinasyon: F1/accuracy/precision/recall + state sayısı + transition density. Çıktılar: `results/tables/param_sweep_{full,f1}.csv`, 6 heatmap (`sweep_{f1,state_count,transition_density}_{skab,batadal}.png`), `state_diagram_best.png`. Test: **131 passed, 1 skipped**, log `test-logs/faz-7.txt`.
 
-**Bulgu (DECISIONS.md):** window×alphabet ↑ → state sayısı hızla büyür, transition density düşer (seyrekleşir); en iyi F1 büyük config'lerde (SKAB w6/a6≈0.29, BATADAL w6/a3≈0.17) ama mutlak skorlar düşük (1D PC1 + BATADAL genelleme kısıtı). README için heatmap + yorum hazır.
+**Bulgu (docs/DECISIONS.md):** window×alphabet ↑ → state sayısı hızla büyür, transition density düşer (seyrekleşir); en iyi F1 büyük config'lerde (SKAB w6/a6≈0.29, BATADAL w6/a3≈0.17) ama mutlak skorlar düşük (1D PC1 + BATADAL genelleme kısıtı). README için heatmap + yorum hazır.
 
 📌 Commit: `5141a6f` · v16 (testler) — `d7fac92` · v17 (sweep + heatmap + state diagram)
 
@@ -271,6 +271,6 @@ Detay ayrı dosyada: **[docs/deney-matrisi.md](docs/deney-matrisi.md)**. Özet: 
 
 PDF'nin açıkça çözmediği 9 noktada akademik yorumumuz + sunum savunması ayrı dosyada: **[docs/yorum-kararlari.md](docs/yorum-kararlari.md)**. Kapsadığı noktalar: veri seti seçimi, BATADAL etiket sütunu, otomata granülaritesi, anomaly threshold, unseen senaryosu, BATADAL split fallback, GRU dahil mi, noise σ seviyesi, PCA bileşen sayısı.
 
-> Bu kararlar sunumda savunulacak ve README'de belirtilecek. Bir karar değişir/eklenirse **önce [docs/yorum-kararlari.md](docs/yorum-kararlari.md)'yi güncelle**, `DECISIONS.md`'ye işle.
+> Bu kararlar sunumda savunulacak ve README'de belirtilecek. Bir karar değişir/eklenirse **önce [docs/yorum-kararlari.md](docs/yorum-kararlari.md)'yi güncelle**, `docs/DECISIONS.md`'ye işle.
 
 ---
