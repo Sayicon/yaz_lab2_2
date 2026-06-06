@@ -465,8 +465,8 @@ const tooltip = document.getElementById("tooltip");
 const STATS = [
   { label:"Best F1 (SKAB)",    value:"0.840",   sub:"GRU · Original" },
   { label:"Best F1 (BATADAL)", value:"0.166",   sub:"Automata · w=6 α=3" },
-  { label:"Total Runs",        value:"216",     sub:"2 ds × 4 models × 3 scen × 5 seeds" },
-  { label:"Tests Passed",      value:"131 / 131", sub:"Full test suite green" },
+  { label:"Total Runs",        value:"216",     sub:"120 baseline + 96 param sweep" },
+  { label:"Tests Passed",      value:"131",     sub:"+1 skipped (GPU) · 0 failed" },
 ];
 
 const baselineF1 = [
