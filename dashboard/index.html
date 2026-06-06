@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnomalyLens — Anomaly Detection Research Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --nav: #0d1117;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --accent: #6366f1;
+    --safe: #10b981;
+    --danger: #ef4444;
+    --amber: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --radius: 8px;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(99,102,241,0.35); }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 52px;
+    background: var(--nav);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 100;
+  }
+  .nav-brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .nav-logo {
+    display: flex; align-items: center; gap: 9px;
+    font-weight: 600; font-size: 15px; letter-spacing: -0.01em;
+  }
+  .nav-logo .dot {
+    width: 9px; height: 9px; border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(99,102,241,0.6);
+  }
+  .nav-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: color .15s, background .15s;
+  }
+  .nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+
+  /* ---------- Layout ---------- */
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  main { padding-top: 52px; }
+  section { padding: 44px 0 8px; }
+  .sec-head { margin-bottom: 20px; }
+  .sec-kicker {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .sec-title { font-size: 21px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+  .sec-desc { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; max-width: 720px; }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .panel-pad { padding: 20px 22px; }
+  .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .panel-title { font-size: 15px; font-weight: 600; margin: 0; }
+  .panel-sub { color: var(--muted); font-size: 12.5px; margin: 4px 0 0; }
+
+  /* ---------- Stat cards ---------- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .stat {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px 22px;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent);
+  }
+  .stat-label {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--text);
+  }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 8px; font-family: var(--mono); }
+
+  /* ---------- Pill toggles ---------- */
+  .toggle-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .toggle-group { display: flex; align-items: center; gap: 9px; }
+  .toggle-group > .tg-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); font-weight: 600;
+  }
+  .pills { display: inline-flex; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 7px; padding: 3px; gap: 2px; }
+  .pill {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    padding: 5px 13px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: color .15s, background .15s;
+  }
+  .pill:hover { color: var(--text); }
+  .pill[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ---------- Chart bits ---------- */
+  .chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis-line { stroke: var(--border); stroke-width: 1; }
+  .grid-line { stroke: rgba(255,255,255,0.05); stroke-width: 1; }
+  .axis-text { fill: var(--muted); font-family: var(--mono); font-size: 10px; }
+  .bar-label { fill: var(--text); font-family: var(--mono); font-size: 11px; }
+  .bar-val { fill: var(--text); font-family: var(--mono); font-size: 11px; font-weight: 600; }
+
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+  .legend-swatch { width: 14px; height: 10px; border-radius: 2px; }
+  .legend-line { width: 16px; height: 0; border-top: 2px solid; }
+
+  /* ---------- Tooltip ---------- */
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: #0d1117;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    z-index: 200;
+    opacity: 0;
+    transition: opacity .1s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    white-space: nowrap;
+  }
+  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; }
+  .tooltip .tt-key { color: var(--muted); }
+  .tooltip .tt-head { font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* ---------- Timeline ---------- */
+  .fade { transition: opacity .22s ease; }
+  .tl-grid { display: grid; gap: 6px; }
+  .tl-row { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 0; }
+  .tl-rowlabel {
+    font-family: var(--mono); font-size: 12px; color: var(--text);
+    text-align: right; padding-right: 14px; letter-spacing: -0.01em;
+  }
+  .tl-rowlabel.muted { color: var(--muted); }
+  .tl-strip { width: 100%; height: 22px; display: block; }
+  .tl-strip.gt { height: 16px; }
+  .tl-axislabel { display: grid; grid-template-columns: 80px 1fr; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .tl-axislabel .ticks { display: flex; justify-content: space-between; }
+
+  .insight {
+    margin-top: 22px;
+    background: rgba(99,102,241,0.06);
+    border: 1px solid rgba(99,102,241,0.22);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .insight-head {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--accent); font-weight: 600; margin-bottom: 8px;
+  }
+  .insight p { margin: 0; font-size: 13.5px; color: var(--text); line-height: 1.6; }
+  .insight strong { color: #fff; font-weight: 600; }
+  .insight .mono { font-family: var(--mono); color: var(--accent); }
+
+  /* ---------- Heatmaps ---------- */
+  .heat-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .heat-block h4 { margin: 0 0 14px; font-size: 13px; font-weight: 600; font-family: var(--mono); color: var(--text); }
+  .heat-block h4 .tag { color: var(--muted); font-weight: 400; }
+  .heat-table { border-collapse: separate; border-spacing: 3px; }
+  .heat-table th {
+    font-family: var(--mono); font-size: 10.5px; color: var(--muted); font-weight: 500;
+    padding: 2px; text-align: center;
+  }
+  .heat-table th.corner { font-size: 9px; text-align: right; padding-right: 6px; color: var(--muted); }
+  .heat-cell {
+    width: 64px; height: 64px;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    border: 1px solid transparent;
+    position: relative;
+  }
+  .heat-cell.best { border: 2px solid var(--amber); }
+  .heat-rowlabel { font-family: var(--mono); font-size: 10.5px; color: var(--muted); padding-right: 8px; text-align: right; }
+  .heat-axis-note { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 10px; }
+  .heat-scale { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .heat-scale .bar { width: 120px; height: 9px; border-radius: 3px; background: linear-gradient(90deg, #1e3a5f, #6366f1, #10b981); }
+
+  /* ---------- McNemar table ---------- */
+  .mc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mc-table thead th {
+    text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--muted); font-weight: 600; padding: 0 14px 11px; border-bottom: 1px solid var(--border);
+  }
+  .mc-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .mc-table tr:last-child td { border-bottom: none; }
+  .mc-model { font-family: var(--mono); font-size: 12.5px; }
+  .mc-vs { color: var(--muted); font-size: 11px; padding: 0 2px; }
+  .mc-p { font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+  .mc-p.sig3 { color: var(--danger); }
+  .mc-p.sig1 { color: var(--amber); }
+  .mc-p.ns { color: var(--muted); }
+  .mc-verdict { font-size: 12px; color: var(--muted); }
+  .mc-badge {
+    display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .mc-badge.sig3 { background: rgba(239,68,68,0.12); color: var(--danger); }
+  .mc-badge.sig1 { background: rgba(245,158,11,0.12); color: var(--amber); }
+  .mc-badge.ns { background: rgba(100,116,139,0.12); color: var(--muted); }
+
+  /* ---------- Footer ---------- */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 44px 0 36px;
+    margin-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 22px; }
+
+  @media (max-width: 880px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .heat-wrap { grid-template-columns: 1fr; }
+    .nav-sub { display: none; }
+  }
+  @media (max-width: 560px) {
+    .stat-grid { grid-template-columns: 1fr; }
+    .nav-links a { padding: 6px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <span class="nav-logo"><span class="dot"></span>AnomalyLens</span>
+    <span class="nav-sub">SKAB · BATADAL · Automata vs Deep Learning</span>
+  </div>
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#timeline">Timeline</a>
+    <a href="#parameters">Parameters</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ SECTION 1: OVERVIEW ============ -->
+  <section id="overview">
+    <div class="sec-head">
+      <div class="sec-kicker">01 — Summary</div>
+      <h2 class="sec-title">Overview</h2>
+      <p class="sec-desc">Benchmark of four anomaly-detection models across two industrial sensor datasets, three perturbation scenarios, and five random seeds.</p>
+    </div>
+
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="card panel-pad">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title">Baseline F1 Scores</h3>
+          <p class="panel-sub">Mean F1 across 5 seeds, with ±1 std error bars.</p>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-group">
+            <span class="tg-label">Dataset</span>
+            <div class="pills" id="barDataset">
+              <button class="pill" data-v="skab" aria-pressed="true">SKAB</button>
+              <button class="pill" data-v="batadal" aria-pressed="false">BATADAL</button>
+            </div>
+          </div>
+          <div class="toggle-group">
+            <span class="tg-label">Scenario</span>
+            <div class="pills" id="barScenario">
+              <button class="pill" data-v="original" aria-pressed="true">Original</button>
+              <button class="pill" data-v="noise" aria-pressed="false">Noise</button>
+              <button class="pill" data-v="unseen" aria-pressed="false">Unseen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="barChart"></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2: TIMELINE ============ -->
+  <section id="timeline">
+    <div class="sec-head">
+      <div class="sec-kicker">02 — Per-step predictions</div>
+      <h2 class="sec-title">Model Predictions vs. Ground Truth</h2>
+      <p class="sec-desc">Each row shows what one model decided at every moment. Red = anomaly detected, green = normal.</p>
+    </div>
+
+    <div class="card panel-pad">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title">Decision Timeline</h3>
+          <p class="panel-sub">Sensor signal with labeled anomaly regions, then each model's per-step verdict.</p>
+        </div>
+        <div class="toggle-group">
+          <span class="tg-label">Dataset</span>
+          <div class="pills" id="tlDataset">
+            <button class="pill" data-v="skab" aria-pressed="true">SKAB</button>
+            <button class="pill" data-v="batadal" aria-pressed="false">BATADAL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fade" id="tlSensorWrap">
+        <div id="tlSensor"></div>
+        <div class="legend" style="margin-bottom:18px;">
+          <div class="legend-item"><span class="legend-swatch" style="background:rgba(239,68,68,0.4);border:1px solid rgba(239,68,68,0.6)"></span>Ground Truth Anomaly</div>
+          <div class="legend-item"><span class="legend-line" style="border-color:#cbd5e1"></span>Sensor Signal</div>
+        </div>
+      </div>
+
+      <div class="fade tl-grid" id="tlRows"></div>
+      <div class="tl-axislabel" id="tlAxis"></div>
+
+      <div class="insight fade" id="tlInsight"></div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3: PARAMETERS ============ -->
+  <section id="parameters">
+    <div class="sec-head">
+      <div class="sec-kicker">03 — Hyperparameters</div>
+      <h2 class="sec-title">Parameters</h2>
+      <p class="sec-desc">Sensitivity of the automaton model to its SAX discretization grid, and statistical significance of pairwise model differences.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card panel-pad">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">Automata Parameter Sensitivity (F1)</h3>
+            <p class="panel-sub">Grid search over SAX window size × alphabet size.</p>
+          </div>
+        </div>
+        <div class="heat-wrap" id="heatmaps"></div>
+        <div class="heat-scale">
+          <span>F1 0.00</span>
+          <span class="bar"></span>
+          <span>max</span>
+          <span style="margin-left:14px;display:inline-flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border:2px solid var(--amber);border-radius:3px;display:inline-block;"></span>best cell</span>
+        </div>
+      </div>
+
+      <div class="card panel-pad">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title">McNemar Test — BATADAL Pairwise Significance</h3>
+            <p class="panel-sub">Are two models' error distributions statistically different? p &lt; 0.001 = highly significant.</p>
+          </div>
+        </div>
+        <table class="mc-table">
+          <thead>
+            <tr><th>Model A</th><th>Model B</th><th>p-value</th><th>Verdict</th></tr>
+          </thead>
+          <tbody id="mcBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>YazLab II · Kocaeli Üniversitesi BSM · 2025–2026</footer>
+</main>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+/* ============================================================
+   AnomalyLens — all data hard-coded, all charts hand-drawn SVG.
+   Works from file:// — no fetch, no libraries.
+   ============================================================ */
+
+const COLORS = {
+  bg:"#0a0e1a", surface:"#111827", accent:"#6366f1", safe:"#10b981",
+  danger:"#ef4444", amber:"#f59e0b", text:"#e2e8f0", muted:"#64748b",
+  lstm:"#6366f1", cnn1d:"#8b5cf6", gru:"#a78bfa", automata:"#10b981"
+};
+const MODEL_LABEL = { lstm:"LSTM", cnn1d:"CNN1D", gru:"GRU", automata:"Automata" };
+const SVGNS = "http://www.w3.org/2000/svg";
+const el = (t, a={}) => { const e=document.createElementNS(SVGNS,t); for(const k in a) e.setAttribute(k,a[k]); return e; };
+const tooltip = document.getElementById("tooltip");
+
+/* ---------- Section 1 data ---------- */
+const STATS = [
+  { label:"Best F1 (SKAB)",    value:"0.840",   sub:"GRU · Original" },
+  { label:"Best F1 (BATADAL)", value:"0.166",   sub:"Automata · w=6 α=3" },
+  { label:"Total Runs",        value:"216",     sub:"2 ds × 4 models × 3 scen × 5 seeds" },
+  { label:"Tests Passed",      value:"131 / 131", sub:"Full test suite green" },
+];
+
+const baselineF1 = [
+  {dataset:"skab",    model:"lstm",     scenario:"original", mean:0.8318, std:0.0028},
+  {dataset:"skab",    model:"cnn1d",    scenario:"original", mean:0.8174, std:0.0094},
+  {dataset:"skab",    model:"gru",      scenario:"original", mean:0.8401, std:0.0138},
+  {dataset:"skab",    model:"automata", scenario:"original", mean:0.1221, std:0.0000},
+  {dataset:"skab",    model:"lstm",     scenario:"noise",    mean:0.8253, std:0.0034},
+  {dataset:"skab",    model:"cnn1d",    scenario:"noise",    mean:0.8139, std:0.0065},
+  {dataset:"skab",    model:"gru",      scenario:"noise",    mean:0.8376, std:0.0134},
+  {dataset:"skab",    model:"automata", scenario:"noise",    mean:0.1180, std:0.0072},
+  {dataset:"skab",    model:"lstm",     scenario:"unseen",   mean:0.8318, std:0.0028},
+  {dataset:"skab",    model:"cnn1d",    scenario:"unseen",   mean:0.8174, std:0.0094},
+  {dataset:"skab",    model:"gru",      scenario:"unseen",   mean:0.8401, std:0.0138},
+  {dataset:"skab",    model:"automata", scenario:"unseen",   mean:0.1221, std:0.0000},
+  {dataset:"batadal", model:"lstm",     scenario:"original", mean:0.0000, std:0.0000},
+  {dataset:"batadal", model:"cnn1d",    scenario:"original", mean:0.0000, std:0.0000},
+  {dataset:"batadal", model:"gru",      scenario:"original", mean:0.0118, std:0.0263},
+  {dataset:"batadal", model:"automata", scenario:"original", mean:0.1356, std:0.0000},
+  {dataset:"batadal", model:"lstm",     scenario:"noise",    mean:0.0033, std:0.0073},
+  {dataset:"batadal", model:"cnn1d",    scenario:"noise",    mean:0.0000, std:0.0000},
+  {dataset:"batadal", model:"gru",      scenario:"noise",    mean:0.0117, std:0.0261},
+  {dataset:"batadal", model:"automata", scenario:"noise",    mean:0.1394, std:0.0062},
+  {dataset:"batadal", model:"lstm",     scenario:"unseen",   mean:0.0000, std:0.0000},
+  {dataset:"batadal", model:"cnn1d",    scenario:"unseen",   mean:0.0000, std:0.0000},
+  {dataset:"batadal", model:"gru",      scenario:"unseen",   mean:0.0118, std:0.0263},
+  {dataset:"batadal", model:"automata", scenario:"unseen",   mean:0.1356, std:0.0000},
+];
+
+/* ---------- Section 3 data ---------- */
+const sweepData = [
+  {ds:"skab",    w:3,a:3,f1:0.1115},{ds:"skab",    w:3,a:4,f1:0.1263},
+  {ds:"skab",    w:3,a:5,f1:0.1205},{ds:"skab",    w:3,a:6,f1:0.0989},
+  {ds:"skab",    w:4,a:3,f1:0.1479},{ds:"skab",    w:4,a:4,f1:0.0977},
+  {ds:"skab",    w:4,a:5,f1:0.1148},{ds:"skab",    w:4,a:6,f1:0.1607},
+  {ds:"skab",    w:5,a:3,f1:0.1190},{ds:"skab",    w:5,a:4,f1:0.1313},
+  {ds:"skab",    w:5,a:5,f1:0.1762},{ds:"skab",    w:5,a:6,f1:0.2401},
+  {ds:"skab",    w:6,a:3,f1:0.1090},{ds:"skab",    w:6,a:4,f1:0.1704},
+  {ds:"skab",    w:6,a:5,f1:0.2470},{ds:"skab",    w:6,a:6,f1:0.2944},
+  {ds:"batadal", w:3,a:3,f1:0.0899},{ds:"batadal", w:3,a:4,f1:0.1302},
+  {ds:"batadal", w:3,a:5,f1:0.1279},{ds:"batadal", w:3,a:6,f1:0.0843},
+  {ds:"batadal", w:4,a:3,f1:0.1356},{ds:"batadal", w:4,a:4,f1:0.1592},
+  {ds:"batadal", w:4,a:5,f1:0.1661},{ds:"batadal", w:4,a:6,f1:0.1373},
+  {ds:"batadal", w:5,a:3,f1:0.1418},{ds:"batadal", w:5,a:4,f1:0.1616},
+  {ds:"batadal", w:5,a:5,f1:0.1514},{ds:"batadal", w:5,a:6,f1:0.1349},
+  {ds:"batadal", w:6,a:3,f1:0.1662},{ds:"batadal", w:6,a:4,f1:0.1574},
+  {ds:"batadal", w:6,a:5,f1:0.1588},{ds:"batadal", w:6,a:6,f1:0.1498},
+];
+
+const mcnemar = [
+  {a:"automata",b:"lstm",  p:4.43e-14},
+  {a:"automata",b:"cnn1d", p:6.39e-19},
+  {a:"automata",b:"gru",   p:3.30e-13},
+  {a:"lstm",    b:"cnn1d", p:0.00661 },
+  {a:"lstm",    b:"gru",   p:0.8238  },
+  {a:"cnn1d",   b:"gru",   p:0.00372 },
+];
+
+/* ============================================================
+   SECTION 2 timeline data.
+   --- REAL ARRAYS, auto-filled from results/prediction_timeline/*.json ---
+   Replace timelineData.skab.* and .batadal.* with the real
+   arrays from results/prediction_timeline/{skab,batadal}_timeline.json
+   (sensor_values["<col>"], ground_truth, models.<m>.labels).
+   The renderer accepts any-length arrays.
+   ============================================================ */
+// >>> TIMELINE_DATA_START (auto-filled by scripts/build_dashboard_data.py)
+const timelineData = {"skab": {"sensor_column": "Pressure", "sensor_values": [0.6, 0.6, 0.8, 0.6, 0.6, 0.6, 0.2, 0.6, 0.8, 0.8, 0.6, 0.6, 0.4, 0.8, 0.4, 0.8, 0.4, 0.4, 0.4, 0.8, 0.6, 0.8, 0.8, 0.6, 1.0, 0.6, 0.8, 1.0, 0.8, 0.4, 0.6, 0.8, 0.8, 1.0, 0.8, 0.8, 0.8, 0.6, 0.8, 0.4, 0.6, 0.6, 0.8, 0.2, 0.2, 0.6, 0.4, 0.6, 0.8, 0.8, 0.6, 0.8, 0.8, 0.6, 0.4, 0.8, 0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 1.0, 0.6, 0.8, 0.4, 0.8, 0.6, 0.8, 0.4, 0.4, 0.8, 0.6, 0.4, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6, 0.2, 0.6, 0.6, 0.2, 0.6, 0.6, 0.6, 0.6, 0.4, 0.6, 0.6, 0.6, 0.4, 0.8, 0.6, 0.6, 0.4, 0.6, 0.8, 0.6, 0.6, 0.6, 0.6, 0.4, 0.8, 0.4, 0.8, 0.8, 0.4, 0.4, 0.6, 0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4, 0.8, 0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 1.0, 0.8, 0.6, 0.6, 0.6, 0.6, 0.4, 0.6, 0.4, 0.8, 0.6, 0.8, 0.6, 0.6, 0.6, 0.6, 0.2, 0.6, 0.4, 0.6, 0.8, 0.8, 0.6, 0.4, 0.4, 0.6, 0.6, 0.6, 0.6, 1.0, 0.4, 0.4, 0.2, 0.6, 1.0, 1.0, 0.6, 0.8, 0.8, 0.6, 0.6, 0.6, 0.2, 0.8, 0.6, 0.6, 0.8, 0.6, 0.4, 0.8, 0.6, 0.4, 0.6, 0.8, 0.4, 0.4, 0.2, 0.4, 0.6, 0.4, 0.6, 0.6, 0.6, 0.4, 0.8, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4, 0.6, 0.6, 0.8, 0.6, 0.8, 0.4, 0.6, 0.6, 1.0, 0.6, 0.6, 0.6, 0.6, 0.6, 1.0, 0.6, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.8, 0.6, 0.6, 0.2, 0.2, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4, 0.2, 0.6, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.8, 0.8, 0.2, 0.6, 0.6, 0.6, 0.8, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 1.0, 0.8, 0.4, 0.6, 0.8, 0.6, 0.6, 0.6, 1.0, 0.6, 0.6, 0.8, 0.6, 0.6, 0.6, 0.0, 0.8, 0.6, 0.4, 0.8, 0.6, 0.8, 0.8, 1.0, 0.6, 0.6, 0.8, 0.6, 0.6, 0.4, 0.4, 0.6, 0.6, 0.8, 0.6, 0.6, 0.4, 0.8, 1.0, 0.6, 0.6, 0.4, 0.4, 0.6, 0.6, 0.8, 0.8, 0.8, 0.6, 0.6, 0.8, 0.6, 0.6, 1.0, 0.8, 0.4, 0.6, 0.2, 0.6, 0.6, 0.6, 0.4, 0.4, 0.6, 0.6, 0.6, 0.4, 0.4, 0.4, 0.8, 0.4, 0.8, 0.6, 0.6, 0.6, 0.8, 0.6, 0.6, 0.8, 0.6, 0.6, 0.6, 0.6], "ground_truth": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "models": {"lstm": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "automata": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}, "batadal": {"sensor_column": "P_J280", "sensor_values": [0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.5, 0.0, 0.5, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "ground_truth": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "models": {"lstm": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "cnn1d": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "gru": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "automata": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}};
+const MODEL_ORDER = ["lstm","cnn1d","gru","automata"];
+// >>> TIMELINE_DATA_END
+
+/* ============================================================
+   Tooltip helpers
+   ============================================================ */
+function showTip(html, evt){
+  tooltip.innerHTML = html;
+  tooltip.style.opacity = "1";
+  moveTip(evt);
+}
+function moveTip(evt){
+  const pad=14; let x=evt.clientX+pad, y=evt.clientY+pad;
+  const r=tooltip.getBoundingClientRect();
+  if(x+r.width>window.innerWidth-8) x=evt.clientX-r.width-pad;
+  if(y+r.height>window.innerHeight-8) y=evt.clientY-r.height-pad;
+  tooltip.style.left=x+"px"; tooltip.style.top=y+"px";
+}
+function hideTip(){ tooltip.style.opacity="0"; }
+
+/* ============================================================
+   Render: Stat cards
+   ============================================================ */
+function renderStats(){
+  const g=document.getElementById("statGrid");
+  g.innerHTML = STATS.map(s=>`
+    <div class="stat">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-sub">${s.sub}</div>
+    </div>`).join("");
+}
+
+/* ============================================================
+   Render: Baseline F1 grouped horizontal bar chart (pure SVG)
+   ============================================================ */
+const barState = { dataset:"skab", scenario:"original" };
+function renderBarChart(){
+  const host=document.getElementById("barChart");
+  host.innerHTML="";
+  const rows = MODEL_ORDER.map(m=> baselineF1.find(d=> d.dataset===barState.dataset && d.model===m && d.scenario===barState.scenario))
+                          .filter(Boolean);
+
+  const W=860, padL=88, padR=48, padT=14, padB=34;
+  const rowH=46, gap=14;
+  const H = padT + rows.length*rowH + (rows.length-1)*gap + padB;
+  const plotW = W-padL-padR;
+  const x = v => padL + v*plotW;
+
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`, class:"chart-svg", preserveAspectRatio:"xMidYMid meet"});
+
+  // gridlines + x axis ticks (0..1)
+  for(let t=0;t<=10;t+=2){
+    const v=t/10, gx=x(v);
+    svg.appendChild(el("line",{x1:gx,y1:padT,x2:gx,y2:H-padB, class:"grid-line"}));
+    const tx=el("text",{x:gx,y:H-padB+18, class:"axis-text","text-anchor":"middle"}); tx.textContent=v.toFixed(1);
+    svg.appendChild(tx);
+  }
+  // baseline axis
+  svg.appendChild(el("line",{x1:padL,y1:H-padB,x2:W-padR,y2:H-padB, class:"axis-line"}));
+
+  rows.forEach((d,i)=>{
+    const y = padT + i*(rowH+gap);
+    const cy = y + rowH/2;
+    const col = COLORS[d.model];
+    // label
+    const lab=el("text",{x:padL-14,y:cy+4, class:"bar-label","text-anchor":"end"}); lab.textContent=MODEL_LABEL[d.model];
+    svg.appendChild(lab);
+    // track
+    svg.appendChild(el("rect",{x:padL,y:y+8,width:plotW,height:rowH-16,rx:4,fill:"rgba(255,255,255,0.03)"}));
+    // bar
+    const bw=Math.max(0, x(d.mean)-padL);
+    const bar=el("rect",{x:padL,y:y+8,width:bw,height:rowH-16,rx:4,fill:col});
+    bar.style.cursor="default";
+    svg.appendChild(bar);
+    // error bar (±std)
+    if(d.std>0){
+      const lo=x(Math.max(0,d.mean-d.std)), hi=x(Math.min(1,d.mean+d.std));
+      svg.appendChild(el("line",{x1:lo,y1:cy,x2:hi,y2:cy,stroke:"rgba(255,255,255,0.55)","stroke-width":1.5}));
+      svg.appendChild(el("line",{x1:lo,y1:cy-5,x2:lo,y2:cy+5,stroke:"rgba(255,255,255,0.55)","stroke-width":1.5}));
+      svg.appendChild(el("line",{x1:hi,y1:cy-5,x2:hi,y2:cy+5,stroke:"rgba(255,255,255,0.55)","stroke-width":1.5}));
+    }
+    // value label
+    const valX = Math.min(W-padR, x(d.mean)+ (d.std>0? (x(d.mean+d.std)-x(d.mean)) : 0) + 10);
+    const vt=el("text",{x:valX,y:cy+4, class:"bar-val","text-anchor":"start"}); vt.textContent=d.mean.toFixed(4);
+    svg.appendChild(vt);
+    // hover hit area
+    const hit=el("rect",{x:padL,y:y,width:plotW,height:rowH,fill:"transparent"});
+    hit.style.cursor="pointer";
+    hit.addEventListener("mousemove", e=> showTip(
+      `<div class="tt-head" style="color:${col}">${MODEL_LABEL[d.model]}</div>
+       <div class="tt-row"><span class="tt-key">F1</span><span>${d.mean.toFixed(4)}</span></div>
+       <div class="tt-row"><span class="tt-key">std</span><span>±${d.std.toFixed(4)}</span></div>`, e));
+    hit.addEventListener("mouseleave", hideTip);
+    svg.appendChild(hit);
+  });
+
+  // x axis title
+  const axt=el("text",{x:padL+plotW/2,y:H-2, class:"axis-text","text-anchor":"middle"}); axt.textContent="F1 score";
+  svg.appendChild(axt);
+
+  host.appendChild(svg);
+}
+
+/* ============================================================
+   Render: Timeline (sensor chart + prediction strips + insight)
+   ============================================================ */
+const INSIGHTS = {
+  skab: `On SKAB, deep-learning models (<span class="mono">LSTM F1=0.83</span>, <span class="mono">GRU F1=0.84</span>) correctly identify most anomaly windows. The automaton (<span class="mono">F1=0.12</span>) misses most — its normal-behavior model struggles with high sensor variance in this dataset.`,
+  batadal: `On BATADAL, deep-learning models predict nearly zero anomalies (<span class="mono">LSTM F1≈0</span>, <span class="mono">CNN1D F1≈0</span>). The automaton detects <strong>93 windows</strong> as anomalous vs. <strong>57 ground truth</strong> — it over-flags but still outperforms DL. Reason: BATADAL's test attacks are a different type from training attacks. DL memorized attack signatures; the automaton models normal behavior and flags deviations.`
+};
+
+let tlDataset = "skab";
+
+function renderTimeline(){
+  const d = timelineData[tlDataset];
+  const N = d.sensor_values.length;
+  renderSensorChart(d, N);
+  renderPredRows(d, N);
+  renderInsight();
+}
+
+function renderSensorChart(d, N){
+  const host=document.getElementById("tlSensor");
+  host.innerHTML="";
+  const W=980, H=160, padL=80, padR=0, padT=12, padB=20;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const X = i => padL + (i/(N-1))*plotW;
+  const Y = v => padT + (1-v)*plotH;
+
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`, class:"chart-svg", preserveAspectRatio:"none"});
+  svg.style.height="160px";
+
+  // y gridlines
+  [0,0.25,0.5,0.75,1].forEach(v=>{
+    svg.appendChild(el("line",{x1:padL,y1:Y(v),x2:W,y2:Y(v), class:"grid-line"}));
+    const t=el("text",{x:padL-8,y:Y(v)+3, class:"axis-text","text-anchor":"end"}); t.textContent=v.toFixed(2);
+    svg.appendChild(t);
+  });
+
+  // ground-truth anomaly bands
+  let i=0;
+  while(i<N){
+    if(d.ground_truth[i]===1){
+      let j=i; while(j<N && d.ground_truth[j]===1) j++;
+      const x0=X(i), x1=X(Math.min(j, N-1));
+      svg.appendChild(el("rect",{x:x0,y:padT,width:Math.max(1,x1-x0),height:plotH,fill:"rgba(239,68,68,0.15)"}));
+      i=j;
+    } else i++;
+  }
+
+  // sensor line
+  let dpath="";
+  d.sensor_values.forEach((v,k)=>{ dpath += (k===0?"M":"L")+X(k).toFixed(1)+" "+Y(v).toFixed(1)+" "; });
+  svg.appendChild(el("path",{d:dpath, fill:"none", stroke:"#cbd5e1","stroke-width":1.3,"stroke-linejoin":"round"}));
+
+  // y label
+  const yl=el("text",{x:padL-8,y:padT-2, class:"axis-text","text-anchor":"end"}); yl.textContent=d.sensor_column;
+  svg.appendChild(yl);
+
+  // invisible hover for sensor read-out
+  const hit=el("rect",{x:padL,y:padT,width:plotW,height:plotH,fill:"transparent"});
+  hit.style.cursor="crosshair";
+  hit.addEventListener("mousemove",e=>{
+    const rect=svg.getBoundingClientRect();
+    const rel=(e.clientX-rect.left)/rect.width*W;
+    let idx=Math.round(((rel-padL)/plotW)*(N-1));
+    idx=Math.max(0,Math.min(N-1,idx));
+    const anom = d.ground_truth[idx]===1;
+    showTip(
+      `<div class="tt-head">${d.sensor_column}</div>
+       <div class="tt-row"><span class="tt-key">step</span><span>${idx}</span></div>
+       <div class="tt-row"><span class="tt-key">value</span><span>${d.sensor_values[idx].toFixed(3)}</span></div>
+       <div class="tt-row"><span class="tt-key">label</span><span style="color:${anom?COLORS.danger:COLORS.safe}">${anom?"anomaly":"normal"}</span></div>`, e);
+  });
+  hit.addEventListener("mouseleave",hideTip);
+  svg.appendChild(hit);
+
+  host.appendChild(svg);
+}
+
+function predColor(v){ return v===1 ? COLORS.danger : v===-1 ? "#374151" : COLORS.safe; }
+
+function stripSVG(arr, label){
+  const N=arr.length;
+  const W=980, H= label==="ground-truth"?16:22;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`, class: label==="ground-truth"?"tl-strip gt":"tl-strip", preserveAspectRatio:"none"});
+  const bw = W/N;
+  for(let i=0;i<N;i++){
+    svg.appendChild(el("rect",{x:(i*bw).toFixed(2),y:0,width:(bw+0.6).toFixed(2),height:H,fill:predColor(arr[i])}));
+  }
+  return svg;
+}
+
+function renderPredRows(d, N){
+  const host=document.getElementById("tlRows");
+  host.innerHTML="";
+
+  MODEL_ORDER.forEach(m=>{
+    if(!d.models[m]) return;
+    const row=document.createElement("div"); row.className="tl-row";
+    const lab=document.createElement("div"); lab.className="tl-rowlabel"; lab.textContent=MODEL_LABEL[m];
+    const strip=stripSVG(d.models[m], m);
+    attachStripHover(strip, d.models[m], MODEL_LABEL[m], COLORS[m], N);
+    row.appendChild(lab); row.appendChild(strip);
+    host.appendChild(row);
+  });
+
+  // ground truth strip
+  const gtRow=document.createElement("div"); gtRow.className="tl-row";
+  const gtLab=document.createElement("div"); gtLab.className="tl-rowlabel muted"; gtLab.textContent="Ground Truth";
+  const gtStrip=stripSVG(d.ground_truth, "ground-truth");
+  attachStripHover(gtStrip, d.ground_truth, "Ground Truth", COLORS.muted, N);
+  gtRow.appendChild(gtLab); gtRow.appendChild(gtStrip);
+  host.appendChild(gtRow);
+
+  // axis ticks
+  const ax=document.getElementById("tlAxis");
+  ax.innerHTML = `<div></div><div class="ticks"><span>0</span><span>${Math.round(N*0.25)}</span><span>${Math.round(N*0.5)}</span><span>${Math.round(N*0.75)}</span><span>${N-1}</span></div>`;
+}
+
+function attachStripHover(strip, arr, name, color, N){
+  strip.style.cursor="crosshair";
+  strip.addEventListener("mousemove",e=>{
+    const rect=strip.getBoundingClientRect();
+    let idx=Math.floor((e.clientX-rect.left)/rect.width*N);
+    idx=Math.max(0,Math.min(N-1,idx));
+    const v=arr[idx];
+    const verdict = v===1?"anomaly":v===-1?"no data":"normal";
+    const vc = v===1?COLORS.danger:v===-1?"#94a3b8":COLORS.safe;
+    showTip(
+      `<div class="tt-head" style="color:${color}">${name}</div>
+       <div class="tt-row"><span class="tt-key">step</span><span>${idx}</span></div>
+       <div class="tt-row"><span class="tt-key">predict</span><span style="color:${vc}">${verdict}</span></div>`, e);
+  });
+  strip.addEventListener("mouseleave",hideTip);
+}
+
+function renderInsight(){
+  document.getElementById("tlInsight").innerHTML =
+    `<div class="insight-head"><span class="dot" style="width:7px;height:7px;border-radius:2px;background:var(--accent);display:inline-block;"></span>Reading the timeline</div>
+     <p>${INSIGHTS[tlDataset]}</p>`;
+}
+
+/* ============================================================
+   Render: Heatmaps
+   ============================================================ */
+function lerp(a,b,t){ return a+(b-a)*t; }
+function hexToRgb(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+const C0=hexToRgb("#1e3a5f"), C1=hexToRgb("#6366f1"), C2=hexToRgb("#10b981");
+function heatColor(t){ // t in 0..1
+  let c;
+  if(t<0.5){ const u=t/0.5; c=[lerp(C0[0],C1[0],u),lerp(C0[1],C1[1],u),lerp(C0[2],C1[2],u)]; }
+  else { const u=(t-0.5)/0.5; c=[lerp(C1[0],C2[0],u),lerp(C1[1],C2[1],u),lerp(C1[2],C2[2],u)]; }
+  return `rgb(${c.map(x=>Math.round(x)).join(',')})`;
+}
+
+function renderHeatmaps(){
+  const host=document.getElementById("heatmaps");
+  host.innerHTML="";
+  ["skab","batadal"].forEach(ds=>{
+    const cells = sweepData.filter(d=>d.ds===ds);
+    const max = Math.max(...cells.map(d=>d.f1));
+    const min = Math.min(...cells.map(d=>d.f1));
+    const best = cells.reduce((a,b)=> b.f1>a.f1?b:a);
+
+    const block=document.createElement("div"); block.className="heat-block";
+    block.innerHTML=`<h4>${ds.toUpperCase()} <span class="tag">· best F1 ${best.f1.toFixed(4)} @ w=${best.w} α=${best.a}</span></h4>`;
+
+    const table=document.createElement("table"); table.className="heat-table";
+    // header row: alphabet sizes
+    let thead=`<tr><th class="corner">w \\ α</th>`;
+    [3,4,5,6].forEach(a=> thead+=`<th>${a}</th>`);
+    thead+=`</tr>`;
+    let body="";
+    [3,4,5,6].forEach(w=>{
+      body+=`<tr><td class="heat-rowlabel">${w}</td>`;
+      [3,4,5,6].forEach(a=>{
+        const cell=cells.find(d=>d.w===w&&d.a===a);
+        const t=(cell.f1-min)/(max-min||1);
+        const bg=heatColor(t);
+        const isBest = cell.w===best.w && cell.a===best.a;
+        // text color for contrast
+        const txt = t>0.62 ? "#06281b" : "#e2e8f0";
+        body+=`<td><div class="heat-cell ${isBest?'best':''}" style="background:${bg};color:${txt}" data-f1="${cell.f1}" data-w="${w}" data-a="${a}" data-ds="${ds}">${cell.f1.toFixed(3)}</div></td>`;
+      });
+      body+=`</tr>`;
+    });
+    table.innerHTML=thead+body;
+    block.appendChild(table);
+    block.insertAdjacentHTML("beforeend", `<div class="heat-axis-note">rows = SAX window size · columns = alphabet size</div>`);
+    host.appendChild(block);
+  });
+
+  // hover tooltips on cells
+  host.querySelectorAll(".heat-cell").forEach(c=>{
+    c.addEventListener("mousemove",e=> showTip(
+      `<div class="tt-head">${c.dataset.ds.toUpperCase()}</div>
+       <div class="tt-row"><span class="tt-key">window</span><span>${c.dataset.w}</span></div>
+       <div class="tt-row"><span class="tt-key">alphabet</span><span>${c.dataset.a}</span></div>
+       <div class="tt-row"><span class="tt-key">F1</span><span>${(+c.dataset.f1).toFixed(4)}</span></div>`, e));
+    c.addEventListener("mouseleave",hideTip);
+  });
+}
+
+/* ============================================================
+   Render: McNemar table
+   ============================================================ */
+function fmtP(p){
+  if(p<0.001) return p.toExponential(2);
+  return p.toFixed(p<0.01?5:4);
+}
+function renderMcNemar(){
+  const body=document.getElementById("mcBody");
+  body.innerHTML = mcnemar.map(m=>{
+    let cls, badgeCls, badgeTxt, pText;
+    if(m.p<0.001){ cls="sig3"; badgeCls="sig3"; badgeTxt="*** highly significant"; pText=fmtP(m.p)+"  ***"; }
+    else if(m.p<0.05){ cls="sig1"; badgeCls="sig1"; badgeTxt="* significant"; pText=fmtP(m.p)+"  *"; }
+    else { cls="ns"; badgeCls="ns"; badgeTxt="n.s."; pText=fmtP(m.p); }
+    return `<tr>
+      <td class="mc-model">${MODEL_LABEL[m.a]}</td>
+      <td class="mc-model"><span class="mc-vs">vs</span> ${MODEL_LABEL[m.b]}</td>
+      <td><span class="mc-p ${cls}">${pText}</span></td>
+      <td><span class="mc-badge ${badgeCls}">${badgeTxt}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+/* ============================================================
+   Toggle wiring
+   ============================================================ */
+function wirePills(groupId, onSet){
+  const group=document.getElementById(groupId);
+  group.addEventListener("click", e=>{
+    const btn=e.target.closest(".pill"); if(!btn) return;
+    group.querySelectorAll(".pill").forEach(b=> b.setAttribute("aria-pressed", b===btn?"true":"false"));
+    onSet(btn.dataset.v);
+  });
+}
+
+function fadeSwap(node, fn){
+  node.style.opacity="0";
+  setTimeout(()=>{ fn(); node.style.opacity="1"; }, 130);
+}
+
+wirePills("barDataset", v=>{ barState.dataset=v; renderBarChart(); });
+wirePills("barScenario", v=>{ barState.scenario=v; renderBarChart(); });
+wirePills("tlDataset", v=>{
+  tlDataset=v;
+  fadeSwap(document.getElementById("tlSensorWrap"), ()=>renderSensorChart(timelineData[v], timelineData[v].sensor_values.length));
+  fadeSwap(document.getElementById("tlRows"), ()=>renderPredRows(timelineData[v], timelineData[v].sensor_values.length));
+  fadeSwap(document.getElementById("tlInsight"), renderInsight);
+});
+
+/* ============================================================
+   Init
+   ============================================================ */
+renderStats();
+renderBarChart();
+renderTimeline();
+renderHeatmaps();
+renderMcNemar();
+</script>
+</body>
+</html>

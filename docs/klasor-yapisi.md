@@ -167,7 +167,11 @@ yaz_lab2_proje2/
 ├── results/                           # final raporlanacak sonuçlar (commit'lenir)
 │   ├── tables/                        # CSV
 │   ├── figures/                       # PNG/SVG
-│   └── decisions_samples/             # JSON örnekleri
+│   ├── decisions_samples/             # JSON örnekleri
+│   └── prediction_timeline/           # dashboard için per-step tahmin JSON'ları
+│
+├── dashboard/                         # statik tek-sayfa rapor paneli (AnomalyLens)
+│   └── index.html                     # file:// ile açılır; veri scripts/build_dashboard_data.py ile gömülür
 │
 ├── data/                              # ham veri — .gitignore'da, README'de indirme linki
 │   ├── skab/
