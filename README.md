@@ -315,7 +315,6 @@ results/  tablolar · figürler (commit'lenir)
 |:---:|:---:|
 | **Kerem Çekici** | **Efesu** |
 | [![GitHub](https://img.shields.io/badge/GitHub-Sayicon-181717?logo=github)](https://github.com/Sayicon) | [![GitHub](https://img.shields.io/badge/GitHub-efesu-181717?logo=github)](https://github.com/efesu) |
-| FAZ 0 · 2 · 4 · 6 · 8 | FAZ 1 · 3 · 5 · 7 |
 
 </div>
 
